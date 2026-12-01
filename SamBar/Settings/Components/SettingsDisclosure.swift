@@ -6,6 +6,7 @@ struct SettingsDisclosure<Label: View, Content: View>: View {
     @ViewBuilder let label: Label
     @ViewBuilder let content: Content
     @State private var isExpanded = true
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -13,24 +14,24 @@ struct SettingsDisclosure<Label: View, Content: View>: View {
                 HStack {
                     label
                     HeaderRule()
-                    DisclosureChevron(isExpanded: isExpanded, toggle: toggle)
+                    DisclosureChevron(isExpanded: isExpanded)
                 }
                 .foregroundStyle(.primary)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .focusEffectDisabled()
+            .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
             .zIndex(1)
             if isExpanded {
                 VStack(alignment: .leading, spacing: 8) { content }
                     .padding(.leading, 30)
-                    .transition(AnyTransition(MoveTransition(edge: .top).combined(with: OpacityTransition())))
+                    .modifier(RevealTransition())
             }
         }
         .clipped()
     }
 
     private func toggle() {
-        withAnimation(.smooth(duration: 0.3)) { isExpanded.toggle() }
+        withAnimation(reduceMotion ? nil : .smooth(duration: 0.3)) { isExpanded.toggle() }
     }
 }

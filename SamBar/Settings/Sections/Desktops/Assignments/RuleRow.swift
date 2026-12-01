@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A rule in a desktop's list: either one app, or a regular expression.
+/// A rule in a desktop's list: either one app, or a pattern (a regular expression).
 struct RuleRow: View {
     let rule: AssignmentRule
     let editor: AssignmentEditor
@@ -12,7 +12,10 @@ struct RuleRow: View {
             case .pattern: PatternRuleContent(rule: rule, editor: editor)
             }
             Spacer()
-            Button("Remove", systemImage: "minus.circle.fill") { editor.delete(rule) }
+            let name = rule.displayName.isEmpty ? "pattern" : rule.displayName
+            Button("Remove \(name)", systemImage: "minus.circle.fill") {
+                editor.delete(rule)
+            }
                 .labelStyle(.iconOnly)
                 .buttonStyle(.borderless)
                 .foregroundStyle(.secondary)
@@ -55,10 +58,10 @@ private struct PatternRuleContent: View {
                 TextField("Pattern", text: $rule.value, prompt: Text("com\\.adobe\\..*"))
                     .font(.body.monospaced())
                     .labelsHidden()
-                    .textFieldStyle(.plain)
+                    .textFieldStyle(.roundedBorder)
                     .onSubmit(editor.save)
                 if regex == nil && !rule.value.isEmpty {
-                    Text("Not a valid regular expression").font(.caption).foregroundStyle(.red)
+                    Text("Not a valid pattern").font(.caption).foregroundStyle(.red).textSelection(.enabled)
                 } else if let regex {
                     MatchedAppsGrid(apps: catalog.apps.filter { matches(regex, $0) })
                 }

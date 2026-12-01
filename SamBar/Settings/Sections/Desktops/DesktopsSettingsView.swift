@@ -13,7 +13,11 @@ struct DesktopsSettingsView: View {
             DesktopAppsGroup()
             AssignmentSyncSection()
             ForEach(desktopNumbers, id: \.self) { number in
-                DesktopGroupSection(number: number, group: groups.first { $0.desktopNumber == number })
+                DesktopGroupSection(
+                    number: number,
+                    group: groups.first { $0.desktopNumber == number },
+                    destinations: desktopNumbers
+                )
             }
             DesktopsAdvancedGroup()
         }
@@ -33,7 +37,7 @@ private struct DesktopLabelsGroup: View {
     var body: some View {
         @Bindable var settings = settings
         SettingsGroup("Labels", systemImage: "tag") {
-            SettingsPicker(title: "Show", icon: "textformat", selection: $settings.labelStyle)
+            SettingsPicker(title: "Desktop label", icon: "tag", selection: $settings.labelStyle)
             Toggle(isOn: $settings.showsEmptyDesktops) {
                 Label("Show desktops with no windows", systemImage: "rectangle.dashed")
             }
@@ -48,12 +52,16 @@ private struct DesktopAppsGroup: View {
     var body: some View {
         @Bindable var settings = settings
         SettingsGroup("Apps", systemImage: "app.badge") {
-            SettingsPicker(title: "Order", icon: "arrow.up.arrow.down", selection: $settings.iconOrder)
+            SettingsPicker(title: "Icon order", icon: "arrow.up.arrow.down", selection: $settings.iconOrder)
             LabeledContent {
                 HStack(spacing: 12) {
                     IconCollapsePreview(count: settings.collapsedIconCount)
                         .animation(.snappy, value: settings.collapsedIconCount)
-                    PlusMinusButtons(value: $settings.collapsedIconCount, range: 1...12)
+                    PlusMinusButtons(
+                        title: "icons before collapsing",
+                        value: $settings.collapsedIconCount,
+                        range: 1...12
+                    )
                 }
             } label: {
                 Label("Icons before collapsing", systemImage: "ellipsis.rectangle")
@@ -76,26 +84,22 @@ private struct DesktopsAdvancedGroup: View {
         SettingsGroup("Advanced", systemImage: "slider.horizontal.3", startsExpanded: false) {
             SettingsSlider(
                 title: "Window scan interval",
-                icon: "arrow.triangle.2.circlepath",
+                icon: "magnifyingglass",
                 value: $general.windowScanInterval,
                 range: 0.25...5,
                 step: 0.25,
                 unit: .seconds
             )
             LabeledContent {
-                Button("Restore") {
+                Button("Restore Shortcuts") {
                     ShortcutRepair.restoreDefaults()
                     desktops.reloadShortcuts()
                 }
             } label: {
                 Label("Mission Control shortcuts", systemImage: "command")
-                Text("⌘1…⌘0, then ⌘⇧1…⌘⇧6")
+                Text("⌘1…⌘0, then ⇧⌘1…⇧⌘6")
             }
-            LabeledContent {
-                Button("Restore Defaults") { store.restoreDefaults(.desktops) }
-            } label: {
-                Label("All desktop settings", systemImage: "arrow.counterclockwise")
-            }
+            RestoreDefaultsRow(title: "desktop settings") { store.restoreDefaults(.desktops) }
         }
     }
 }

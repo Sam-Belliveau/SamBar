@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 /// A settings page: a scrolling column of groups, with the row styles that give
@@ -34,6 +35,7 @@ struct SettingsCard<Content: View>: View {
                 ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
                     if index > 0 {
                         Divider().padding(.leading, 12)
+                            .accessibilityHidden(true)
                     }
                     row
                         .padding(.horizontal, 12)
@@ -42,9 +44,9 @@ struct SettingsCard<Content: View>: View {
                 }
             }
         }
-        .background(Color.primary.opacity(0.035), in: .rect(cornerRadius: 10))
+        .background(Color(nsColor: .quaternarySystemFill), in: .rect(cornerRadius: 10))
         .overlay {
-            RoundedRectangle(cornerRadius: 10).strokeBorder(Color.primary.opacity(0.07), lineWidth: 0.5)
+            RoundedRectangle(cornerRadius: 10).strokeBorder(Color(nsColor: .separatorColor), lineWidth: 0.5)
         }
     }
 }
@@ -66,10 +68,10 @@ struct SettingsToggleStyle: ToggleStyle {
         HStack(alignment: .center, spacing: 12) {
             SettingsRowLabel { configuration.label }
             Spacer(minLength: 12)
-            Toggle("", isOn: configuration.$isOn)
+            Toggle(isOn: configuration.$isOn) { configuration.label }
                 .labelsHidden()
                 .toggleStyle(.switch)
-                .controlSize(.small)
+                .controlSize(.mini)
         }
     }
 }

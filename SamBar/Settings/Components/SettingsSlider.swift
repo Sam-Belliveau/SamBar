@@ -5,13 +5,17 @@ enum SliderUnit {
     case points
     case percent
     case seconds
+    /// Seconds written as minutes and seconds, e.g. "5 min".
+    case duration
     case pointsPerSecond
 
     func format(_ value: Double) -> String {
         switch self {
         case .points: "\(Int(value.rounded())) pt"
         case .percent: "\(Int((value * 100).rounded()))%"
-        case .seconds: value.formatted(.number.precision(.fractionLength(2))) + " s"
+        case .seconds: value.formatted(.number.precision(.fractionLength(0...2))) + " s"
+        case .duration:
+            Duration.seconds(value).formatted(.units(allowed: [.minutes, .seconds], width: .abbreviated))
         case .pointsPerSecond: "\(Int(value.rounded())) pt/s"
         }
     }
@@ -30,11 +34,14 @@ struct SettingsSlider: View {
     var body: some View {
         LabeledContent {
             HStack(spacing: 12) {
-                Slider(value: snapped, in: range)
+                Slider(value: snapped, in: range) { Text(title) }
+                    .labelsHidden()
+                    .accessibilityValue(unit.format(value))
                 Text(unit.format(value))
                     .monospacedDigit()
                     .foregroundStyle(.secondary)
-                    .frame(width: 56, alignment: .trailing)
+                    .frame(width: 64, alignment: .trailing)
+                    .accessibilityHidden(true)
             }
             .frame(maxWidth: 300)
         } label: {

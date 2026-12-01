@@ -6,6 +6,8 @@ import SwiftUI
 struct DesktopGroupSection: View {
     let number: Int
     let group: DesktopGroup?
+    /// Every desktop a rule can be moved to, for the rows' "Move to" menu.
+    let destinations: [Int]
 
     @Environment(\.modelContext) private var context
     @State private var isPickingApp = false
@@ -17,16 +19,17 @@ struct DesktopGroupSection: View {
     var body: some View {
         SettingsGroup(title, systemImage: icon) {
             if !isAllDesktops {
-                TextField("Name", text: nameBinding, prompt: Text("Name"))
+                TextField("Name of desktop \(number)", text: nameBinding, prompt: Text("Name"))
                     .labelsHidden()
-                    .textFieldStyle(.plain)
-                    .foregroundStyle(.secondary)
-                    .fixedSize()
+                    .textFieldStyle(.roundedBorder)
+                    .frame(width: 160)
             }
         } content: {
             ForEach(group?.sortedRules ?? []) { rule in
                 RuleRow(rule: rule, editor: editor)
                     .draggable(rule.uuid.uuidString)
+                    // Dragging isn't the only way to move a rule.
+                    .contextMenu { ruleMenu(rule) }
             }
             if (group?.rules ?? []).isEmpty {
                 Text("Drag apps here, or add one below")
@@ -34,8 +37,8 @@ struct DesktopGroupSection: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             HStack {
-                Button("Application", systemImage: "plus") { isPickingApp = true }
-                Button("Regex", systemImage: "plus") { editor.addPattern(to: number) }
+                Button("Add App…", systemImage: "plus") { isPickingApp = true }
+                Button("Add Pattern", systemImage: "plus") { editor.addPattern(to: number) }
             }
             .buttonStyle(.borderless)
         }
@@ -49,8 +52,23 @@ struct DesktopGroupSection: View {
         }
     }
 
+    @ViewBuilder
+    private func ruleMenu(_ rule: AssignmentRule) -> some View {
+        Menu("Move To") {
+            ForEach(destinations.filter { $0 != number }, id: \.self) { destination in
+                Button(Self.title(of: destination)) { editor.move([rule.uuid.uuidString], to: destination) }
+            }
+        }
+        Divider()
+        Button("Remove", role: .destructive) { editor.delete(rule) }
+    }
+
+    private static func title(of number: Int) -> String {
+        number == DesktopGroup.allDesktops ? "All Desktops" : "Desktop \(number)"
+    }
+
     private var title: String {
-        isAllDesktops ? "All Desktops" : "Desktop \(number)"
+        Self.title(of: number)
     }
 
     private var icon: String {

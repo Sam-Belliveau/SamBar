@@ -21,8 +21,10 @@ struct StyleAppearanceGroup: View {
                 options: PillMaterial.allCases,
                 name: \.title
             ) { StylePreview(placement: style.placement, material: $0) }
-            SettingsColorRow(title: "Tint", icon: "drop", hex: $style.tintHex)
+            SettingsColorRow(title: "Dimming", icon: "circle.lefthalf.filled", hex: $style.dimmingHex)
+            SettingsColorRow(title: "Active fill", icon: "capsule.fill", hex: $style.activeFillHex)
             SettingsColorRow(title: "Active outline", icon: .glyph(.outline), hex: $style.activeBorderHex)
+            SettingsColorRow(title: "Inactive outline", icon: "capsule", hex: $style.borderHex)
             SettingsSlider(
                 title: "Outline width",
                 icon: "lineweight",

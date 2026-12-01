@@ -14,7 +14,7 @@ struct AssignmentSyncSection: View {
             footer: "Applying restarts the Dock."
         ) {
             SettingsPicker(
-                title: "Update macOS",
+                title: "Sync with Mission Control",
                 icon: "arrow.triangle.2.circlepath",
                 selection: $general.assignmentSyncMode
             )
@@ -23,7 +23,7 @@ struct AssignmentSyncSection: View {
                     Button("Import from macOS") {
                         Task {
                             let count = await coordinator.importFromSystem()
-                            importMessage = "Imported \(count) apps"
+                            importMessage = String(localized: "Imported ^[\(count) app](inflect: true)")
                         }
                     }
                     Button("Apply Now") { Task { await coordinator.applyNow() } }

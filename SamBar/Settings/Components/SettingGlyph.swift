@@ -22,7 +22,7 @@ struct SettingGlyphView: View {
     var body: some View {
         drawing
             .frame(width: 20, height: 14)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(.primary)
     }
 
     @ViewBuilder private var drawing: some View {

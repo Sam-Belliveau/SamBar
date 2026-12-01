@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// One font for the whole bar, at two weights.
+/// One font family for the whole bar, with separate sizes for desktop labels
+/// and calendar text, at two weights.
 struct StyleTextGroup: View {
     @Environment(StyleSettings.self) private var style
 
@@ -9,19 +10,25 @@ struct StyleTextGroup: View {
         SettingsGroup("Text", systemImage: "textformat.size") {
             FontFamilyPicker(family: $style.fontFamily)
             SettingsSlider(
-                title: "Size",
+                title: "Desktop label size",
                 icon: "textformat.size.larger",
                 value: $style.fontSize,
                 range: 10...24
             )
-            SettingsPicker(title: "Labels and times", icon: "bold", selection: $style.strongWeight)
-            SettingsPicker(title: "Event titles", icon: "character", selection: $style.titleWeight)
+            SettingsSlider(
+                title: "Calendar text size",
+                icon: "textformat.size.smaller",
+                value: $style.calendarFontSize,
+                range: 10...24
+            )
+            SettingsPicker(title: "Label weight", icon: "bold", selection: $style.strongWeight)
+            SettingsPicker(title: "Title weight", icon: "textformat", selection: $style.titleWeight)
             Toggle(isOn: $style.usesAutomaticTextColor) {
                 Label("Automatic color", systemImage: "circle.lefthalf.filled.inverse")
             }
             if !style.usesAutomaticTextColor {
                 SettingsColorRow(title: "Label and time color", icon: "paintpalette", hex: $style.primaryTextHex)
-                SettingsColorRow(title: "Event title color", icon: "paintpalette", hex: $style.secondaryTextHex)
+                SettingsColorRow(title: "Event title color", icon: "text.alignleft", hex: $style.secondaryTextHex)
             }
         }
     }

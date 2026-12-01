@@ -14,13 +14,10 @@ struct CalendarListSection: View {
                         Label(account, systemImage: "person.crop.circle")
                     } content: {
                         ForEach(calendars.filter { $0.account == account }) { calendar in
-                            Toggle(isOn: isShown(calendar)) {
-                                Label {
-                                    Text(calendar.title)
-                                } icon: {
-                                    Circle().fill(HexColor.color(calendar.colorHex)).frame(width: 10, height: 10)
-                                }
-                            }
+                            // Checkboxes in each calendar's color, as in Calendar's own sidebar.
+                            Toggle(calendar.title, isOn: isShown(calendar))
+                                .toggleStyle(.checkbox)
+                                .tint(HexColor.color(calendar.colorHex))
                         }
                     }
                 }

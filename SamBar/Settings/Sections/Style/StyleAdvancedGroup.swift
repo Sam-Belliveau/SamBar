@@ -14,21 +14,16 @@ struct StyleAdvancedGroup: View {
             if style.stacksInnerPills {
                 SettingsColorRow(title: "Inner pill fill", icon: "capsule.fill", hex: $style.innerTintHex)
             }
-            SettingsColorRow(title: "Inactive outline", icon: "capsule", hex: $style.borderHex)
             SettingsColorRow(title: "Visiting badge", icon: "circle.fill", hex: $style.badgeHex)
             SettingsSlider(
                 title: "Animation",
-                icon: "timer",
+                icon: "sparkles",
                 value: $style.animationDuration,
                 range: 0...1,
                 step: 0.05,
                 unit: .seconds
             )
-            LabeledContent {
-                Button("Restore Defaults") { store.restoreDefaults(.style) }
-            } label: {
-                Label("All style settings", systemImage: "arrow.counterclockwise")
-            }
+            RestoreDefaultsRow(title: "style settings") { store.restoreDefaults(.style) }
         }
     }
 }

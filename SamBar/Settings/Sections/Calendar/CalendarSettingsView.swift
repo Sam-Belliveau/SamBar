@@ -9,13 +9,17 @@ struct CalendarSettingsView: View {
         SettingsPage {
             SettingsGroup("Events", systemImage: "calendar") {
                 Toggle(isOn: $settings.isEnabled) {
-                    Label("Show upcoming events", systemImage: "eye")
+                    Label("Show upcoming events", systemImage: "calendar.day.timeline.right")
                 }
             }
-            CalendarSourcesSection()
-            CalendarListSection()
-            CalendarFormatGroup()
-            CalendarAdvancedGroup()
+            // Everything below depends on events being shown at all.
+            Group {
+                CalendarSourcesSection()
+                CalendarListSection()
+                CalendarFormatGroup()
+                CalendarAdvancedGroup()
+            }
+            .disabled(!settings.isEnabled)
         }
     }
 }
@@ -27,10 +31,8 @@ private struct CalendarFormatGroup: View {
     var body: some View {
         @Bindable var settings = settings
         SettingsGroup("Format", systemImage: "clock") {
-            SettingsPicker(title: "Time", icon: "hourglass", selection: $settings.timeStyle)
-            Toggle(isOn: $settings.uses24HourClock) {
-                Label("24-hour clock", systemImage: "24.circle")
-            }
+            SettingsPicker(title: "Time format", icon: "clock", selection: $settings.timeStyle)
+            SettingsPicker(title: "Clock", icon: "24.circle", selection: $settings.clockFormat)
             SettingsPicker(
                 title: "Clicking an event opens",
                 icon: "cursorarrow.click",
@@ -47,34 +49,32 @@ private struct CalendarAdvancedGroup: View {
     var body: some View {
         @Bindable var settings = settings
         SettingsGroup("Advanced", systemImage: "slider.horizontal.3", startsExpanded: false) {
-            SettingsCounter(
-                title: "Show at most \(settings.maxEvents) events",
+            SettingsNumberRow(
+                title: "Show at most",
                 icon: "number",
                 value: $settings.maxEvents,
-                range: 1...30
+                range: 1...30,
+                unit: "events"
             )
-            SettingsCounter(
-                title: "Look ahead \(settings.lookaheadDays) days",
+            SettingsNumberRow(
+                title: "Look ahead",
                 icon: "calendar.badge.clock",
                 value: $settings.lookaheadDays,
-                range: 1...60
+                range: 1...60,
+                unit: "days"
             )
             Toggle(isOn: $settings.includesAllDayEvents) {
                 Label("Include all-day events", systemImage: "sun.max")
             }
-            SettingsCounter(
-                title: "Count down within \(settings.relativeWindowMinutes) min",
+            SettingsMinutesPicker(
+                title: "Count down within",
                 icon: "timer",
-                value: $settings.relativeWindowMinutes,
-                range: 0...720,
-                step: 15
+                minutes: $settings.relativeWindowMinutes
             )
-            SettingsCounter(
-                title: "Outline events within \(settings.highlightMinutes) min",
-                icon: "capsule",
-                value: $settings.highlightMinutes,
-                range: 0...720,
-                step: 15
+            SettingsMinutesPicker(
+                title: "Outline events within",
+                icon: "calendar.badge.exclamationmark",
+                minutes: $settings.highlightMinutes
             )
             SettingsSlider(
                 title: "Refresh every",
@@ -82,7 +82,7 @@ private struct CalendarAdvancedGroup: View {
                 value: $settings.refreshMinutes.asSeconds,
                 range: 30...900,
                 step: 30,
-                unit: .seconds
+                unit: .duration
             )
             SettingsTextRow(
                 title: "Google OAuth client ID",

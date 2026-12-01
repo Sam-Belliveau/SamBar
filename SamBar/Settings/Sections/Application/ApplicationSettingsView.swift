@@ -62,7 +62,7 @@ private struct ICloudSyncGroup: View {
                 LabeledContent {
                     Button("Relaunch") { Relauncher.relaunch() }
                 } label: {
-                    Label("Restart SamBar to apply", systemImage: "arrow.clockwise")
+                    Label("Relaunch SamBar to apply", systemImage: "arrow.clockwise")
                 }
             }
         }

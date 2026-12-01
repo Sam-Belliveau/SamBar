@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 /// A titled card of settings whose header collapses it. Opening slides the card
@@ -41,70 +42,81 @@ struct SettingsGroup<Content: View, Accessory: View>: View {
                             .padding(.horizontal, 12)
                     }
                 }
-                .transition(Self.slide)
+                .modifier(RevealTransition())
             }
         }
         .clipped()
     }
+}
 
-    /// Slides out from under the header, fading as it goes.
-    private static var slide: AnyTransition {
-        AnyTransition(MoveTransition(edge: .top).combined(with: OpacityTransition()))
+/// How a group's card appears: sliding out from under its header, or just
+/// fading with Reduce Motion on. A modifier, so it can read the environment.
+struct RevealTransition: ViewModifier {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content.transition(
+            reduceMotion
+                ? AnyTransition(OpacityTransition())
+                : AnyTransition(MoveTransition(edge: .top).combined(with: OpacityTransition()))
+        )
     }
 }
 
-/// A group title with its icon, a rule and a chevron. Clicking anywhere on the
-/// title, the rule or the chevron toggles the group; an accessory (such as a
-/// desktop's name field) sits between title and rule and stays interactive.
+/// A group title with its icon, a rule and a chevron, all one button that
+/// toggles the group — a single control for the keyboard and VoiceOver. An
+/// accessory (such as a desktop's name field) sits beside it and stays editable.
 struct SettingsGroupHeader<Accessory: View>: View {
     let title: String
     let icon: SettingIcon
     @Binding var isExpanded: Bool
     @ViewBuilder let accessory: Accessory
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var body: some View {
         HStack(spacing: 8) {
-            Label(title, icon: icon)
-                .font(.title3.weight(.semibold))
-                .foregroundStyle(.primary)
-                .contentShape(Rectangle())
-                .onTapGesture(perform: toggle)
+            Button(action: toggle) {
+                Label(title, icon: icon)
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(.primary)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(title)
+            .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
             accessory
-            HeaderRule()
+            Button(action: toggle) {
+                HStack(spacing: 8) {
+                    HeaderRule()
+                    DisclosureChevron(isExpanded: isExpanded)
+                }
                 .frame(minHeight: 24)
                 .contentShape(Rectangle())
-                .onTapGesture(perform: toggle)
-            DisclosureChevron(isExpanded: isExpanded, toggle: toggle)
+            }
+            .buttonStyle(.plain)
+            // The title button already speaks for the group.
+            .accessibilityHidden(true)
         }
         .padding(.horizontal, 4)
-        .accessibilityElement(children: .contain)
-        .accessibilityAddTraits(.isButton)
-        .accessibilityAction(named: isExpanded ? "Collapse" : "Expand", toggle)
     }
 
     private func toggle() {
-        withAnimation(.smooth(duration: 0.3)) { isExpanded.toggle() }
+        withAnimation(reduceMotion ? nil : .smooth(duration: 0.3)) { isExpanded.toggle() }
     }
 }
 
 /// The chevron at the right end of a collapsible header: points right when
-/// closed, down when open. Clicking it toggles, like clicking the title.
+/// closed, down when open.
 struct DisclosureChevron: View {
     let isExpanded: Bool
-    let toggle: @MainActor () -> Void
 
     var body: some View {
-        Button(action: toggle) {
-            Image(systemName: "chevron.right")
-                .font(.callout.weight(.semibold))
-                .foregroundStyle(.secondary)
-                .rotationEffect(.degrees(isExpanded ? 90 : 0))
-                .frame(width: 20, height: 20)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .focusEffectDisabled()
-        .accessibilityLabel(isExpanded ? "Collapse" : "Expand")
+        Image(systemName: "chevron.right")
+            .font(.callout.weight(.semibold))
+            .foregroundStyle(.secondary)
+            .rotationEffect(.degrees(isExpanded ? 90 : 0))
+            .frame(width: 20, height: 20)
     }
 }
 
@@ -112,7 +124,7 @@ struct DisclosureChevron: View {
 struct HeaderRule: View {
     var body: some View {
         Rectangle()
-            .fill(Color.primary.opacity(0.12))
+            .fill(Color(nsColor: .separatorColor))
             .frame(maxWidth: .infinity)
             .frame(height: 1)
             .padding(.horizontal, 4)

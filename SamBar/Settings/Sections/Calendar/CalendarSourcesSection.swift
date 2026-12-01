@@ -43,14 +43,14 @@ struct CalendarSourcesSection: View {
                 Label("Not signed in", systemImage: "person.crop.circle")
             }
             if let error = google.lastError {
-                Text(error).foregroundStyle(.red)
+                Text(error).foregroundStyle(.red).textSelection(.enabled)
             }
         }
     }
 
     private var footer: String {
         guard settings.usesGoogleCalendar, settings.googleClientID.isEmpty else {
-            return "Google accounts added in System Settings → Internet Accounts already appear "
+            return "Google accounts added in System Settings > Internet Accounts already appear "
                 + "under Calendars on this Mac."
         }
         return "Direct Google sign-in needs an OAuth client ID (type iOS) from console.cloud.google.com — "
