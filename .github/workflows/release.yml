@@ -1,0 +1,50 @@
+name: Release
+
+# Push a tag like v1.2.0 to build, zip and publish SamBar with release notes
+# generated from the Conventional Commits since the previous tag.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Select Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Install tools
+        run: brew install xcodegen
+
+      - name: Configure signing
+        env:
+          SIGNING_CERTIFICATE_P12: ${{ secrets.SIGNING_CERTIFICATE_P12 }}
+          SIGNING_CERTIFICATE_PASSWORD: ${{ secrets.SIGNING_CERTIFICATE_PASSWORD }}
+        run: Scripts/configure-signing.sh
+
+      - name: Build
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          build="$(git rev-list --count HEAD)"
+          xcodegen generate
+          xcodebuild -project SamBar.xcodeproj -scheme SamBar -configuration Release \
+            -derivedDataPath build/DerivedData \
+            MARKETING_VERSION="$version" CURRENT_PROJECT_VERSION="$build" build
+          ditto -c -k --keepParent build/DerivedData/Build/Products/Release/SamBar.app "SamBar-$version.zip"
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          Scripts/changelog.sh "$GITHUB_REF_NAME" > notes.md
+          gh release create "$GITHUB_REF_NAME" "SamBar-${GITHUB_REF_NAME#v}.zip" \
+            --title "SamBar ${GITHUB_REF_NAME#v}" --notes-file notes.md

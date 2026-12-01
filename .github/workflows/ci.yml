@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Install tools
+        run: brew install xcodegen swiftlint
+
+      - name: Lint
+        run: swiftlint lint --strict
+
+      - name: Configure signing (ad-hoc)
+        run: Scripts/configure-signing.sh
+
+      - name: Build and test
+        run: |
+          xcodegen generate
+          xcodebuild -project SamBar.xcodeproj -scheme SamBar \
+            -derivedDataPath build/DerivedData test
