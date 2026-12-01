@@ -12,7 +12,7 @@ struct SettingsDisclosure<Label: View, Content: View>: View {
             Button(action: toggle) {
                 HStack {
                     label
-                    Spacer(minLength: 0)
+                    HeaderRule()
                     DisclosureChevron(isExpanded: isExpanded, toggle: toggle)
                 }
                 .foregroundStyle(.primary)

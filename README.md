@@ -18,6 +18,10 @@ SketchyBar setup.
   sync with macOS's own *Assign To Desktop* table.
 - **Rectangle / Rectangle Pro**: window gaps follow the bar's own spacing, so
   maximised windows stop just above it.
+- **SamBar Glass**: an optional shader material. A Metal shader refracts a
+  live capture of the strip behind the bar, with rim lensing, dispersion,
+  frost and a specular edge. Apple's own Liquid Glass, clear glass, frosted
+  and solid materials are also available.
 - **Everything is a setting**, stored in SwiftData and (optionally) synced
   through iCloud. Right-click the bar for *Open at Login* and *More Bar Settings…*.
 
@@ -71,8 +75,10 @@ time; skipping that needs a Developer ID certificate and notarization.
 | ------------- | ------------------------------------------------------------------------ |
 | Accessibility | Pressing the desktop's Mission Control shortcut; raising a chosen window |
 | Calendars     | Reading events from calendars configured on this Mac                     |
+| Screen Recording | Only for SamBar Glass: capturing the strip of screen behind the bar   |
 
-Both can be granted from *Settings → Application*.
+All three can be granted from *Settings → Application*. SamBar Glass falls
+back to Apple's glass until Screen Recording is allowed.
 
 ## Google Calendar
 

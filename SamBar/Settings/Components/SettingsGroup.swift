@@ -73,7 +73,7 @@ struct SettingsGroupHeader<Accessory: View>: View {
             .buttonStyle(.plain)
             .focusEffectDisabled()
             accessory
-            Spacer(minLength: 0)
+            HeaderRule()
             DisclosureChevron(isExpanded: isExpanded) {
                 withAnimation(.smooth(duration: 0.3)) { isExpanded.toggle() }
             }
@@ -100,5 +100,16 @@ struct DisclosureChevron: View {
         .buttonStyle(.plain)
         .focusEffectDisabled()
         .accessibilityLabel(isExpanded ? "Collapse" : "Expand")
+    }
+}
+
+/// The hairline running from a header's title to its chevron, tying the two together.
+struct HeaderRule: View {
+    var body: some View {
+        Rectangle()
+            .fill(Color.primary.opacity(0.12))
+            .frame(maxWidth: .infinity)
+            .frame(height: 1)
+            .padding(.horizontal, 4)
     }
 }

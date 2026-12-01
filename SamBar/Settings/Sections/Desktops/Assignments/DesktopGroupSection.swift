@@ -21,6 +21,7 @@ struct DesktopGroupSection: View {
                     .labelsHidden()
                     .textFieldStyle(.plain)
                     .foregroundStyle(.secondary)
+                    .fixedSize()
             }
         } content: {
             ForEach(group?.sortedRules ?? []) { rule in
