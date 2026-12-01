@@ -24,6 +24,7 @@ struct AppIconButton: View {
             .scaleEffect(isHovered ? 1.12 : 1)
             .animation(.snappy(duration: 0.15), value: isHovered)
             .onHover { isHovered = $0 }
+            .padding(.horizontal, metrics.iconInset)
             .onTapGesture { actions.focusApp(app, desktop) }
             .help(helpText)
     }

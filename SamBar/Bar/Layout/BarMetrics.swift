@@ -11,9 +11,10 @@ import SwiftUI
 /// Changing the font size therefore resizes pills, windows and Rectangle's gaps
 /// together, and no setting can make content clip.
 ///
-/// Text is treated like an icon: its capitals are grown equally in every
-/// direction until they are as tall as the band, and the normal padding goes
-/// around that. `textInset` is the amount each side grows.
+/// Icons and text are sized independently. Whichever is visually shorter — the
+/// icons, or the text's capitals — is treated as if grown equally in every
+/// direction to the other's height, and the normal padding goes around that.
+/// `iconInset` and `textInset` are how much each side grows (one is zero).
 struct BarMetrics: Equatable, Sendable {
     let isNotch: Bool
     /// Tallest content in any pill; shorter content is centred against it.
@@ -26,7 +27,9 @@ struct BarMetrics: Equatable, Sendable {
     let spacing: CGFloat
     let cornerRadius: CGFloat
     let iconSize: CGFloat
-    /// Extra space beside text: half the band's height not covered by capitals.
+    /// Extra space beside each icon when the text is taller than the icons.
+    let iconInset: CGFloat
+    /// Extra space beside text when the icons are taller than its capitals.
     let textInset: CGFloat
 
     var topPadding: CGFloat { verticalPadding }
@@ -43,6 +46,7 @@ struct BarMetrics: Equatable, Sendable {
         spacing: 6,
         cornerRadius: 8,
         iconSize: 17,
+        iconInset: 0,
         textInset: 3
     )
 }
@@ -51,6 +55,8 @@ extension BarMetrics {
     @MainActor
     init(style: StyleSettings, placement: PillPlacement? = nil) {
         let content = max(style.iconSize, style.strongFont.lineHeight, style.titleFont.lineHeight)
+        let capHeight = style.strongFont.capHeight
+        let visible = max(style.iconSize, capHeight)
         let isNotch = (placement ?? style.placement) == .notch
         let height = content + style.verticalPadding * (isNotch ? 1 : 2)
         self.init(
@@ -61,7 +67,8 @@ extension BarMetrics {
             spacing: style.spacing,
             cornerRadius: style.cornerRoundness.clamped(to: 0...1) * height / 2,
             iconSize: style.iconSize,
-            textInset: max(0, (content - style.strongFont.capHeight) / 2)
+            iconInset: (visible - style.iconSize) / 2,
+            textInset: (visible - capHeight) / 2
         )
     }
 }

@@ -24,6 +24,7 @@ struct BarMetricsTests {
             spacing: 6,
             cornerRadius: 8,
             iconSize: 17,
+            iconInset: 0,
             textInset: 3
         )
     }

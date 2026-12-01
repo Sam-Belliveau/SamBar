@@ -37,10 +37,8 @@ struct StyleIconsGroup: View {
             SettingsSlider(
                 title: "Size",
                 icon: .glyph(.iconSize),
-                value: $style.iconSizeRatio,
-                range: 0.5...2,
-                step: 0.05,
-                unit: .percent
+                value: $style.iconSize,
+                range: 12...48
             )
             SettingsPicker(title: "Color", icon: "swatchpalette", selection: $style.iconStyle)
         }

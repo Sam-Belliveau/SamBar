@@ -60,9 +60,8 @@ final class StyleSettings: SingletonModel {
 
     // MARK: Icons
 
-    /// Icon size relative to twice the font size (1 = 28 pt icons with 14 pt text),
-    /// so icons scale with text.
-    var iconSizeRatio = 1.0
+    /// Edge length of app icons' artwork, in points, independent of the font size.
+    var iconSize = 28.0
     var iconStyleRaw = AppIconStyle.color.rawValue
 
     // MARK: Calendar events
@@ -94,10 +93,6 @@ extension StyleSettings {
 
     var titleFont: FontSpec {
         FontSpec(family: fontFamily, size: fontSize, weight: titleWeight)
-    }
-
-    var iconSize: Double {
-        (fontSize * 2 * iconSizeRatio).rounded()
     }
 }
 

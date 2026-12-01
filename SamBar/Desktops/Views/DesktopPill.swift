@@ -102,6 +102,7 @@ private struct MoreIcon: View {
             .font(style.strongFont.font)
             .foregroundStyle(.secondary)
             .frame(width: metrics.iconSize, height: metrics.iconSize)
+            .padding(.horizontal, metrics.iconInset)
             .contentShape(Rectangle())
             .onHover { hovering in
                 if hovering { expand() }
