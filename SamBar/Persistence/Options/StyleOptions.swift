@@ -16,6 +16,8 @@ enum PillPlacement: String, Codable, CaseIterable, Identifiable, Sendable {
 
 /// The surface each pill is drawn with.
 enum PillMaterial: String, Codable, CaseIterable, Identifiable, Sendable {
+    /// SamBar's own shader glass, refracting a capture of what is behind the bar.
+    case samBarGlass
     case glass
     case clearGlass
     case frosted
@@ -24,6 +26,7 @@ enum PillMaterial: String, Codable, CaseIterable, Identifiable, Sendable {
     var id: Self { self }
     var title: String {
         switch self {
+        case .samBarGlass: "SamBar Glass"
         case .glass: "Liquid Glass"
         case .clearGlass: "Clear Glass"
         case .frosted: "Frosted"

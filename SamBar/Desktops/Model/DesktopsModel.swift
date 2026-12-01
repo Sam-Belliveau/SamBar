@@ -5,6 +5,9 @@ import Observation
 @Observable
 final class DesktopsModel {
     private(set) var snapshot = DesktopsSnapshot.empty
+    /// Number of desktops, updated only when it changes, so pages that only
+    /// care about the count don't redraw on every window scan.
+    private(set) var desktopCount = 0
     /// "Switch to Desktop N" shortcuts by desktop number.
     private(set) var shortcuts: [Int: KeyCombo] = [:]
 
@@ -37,6 +40,8 @@ final class DesktopsModel {
     private func apply(_ next: DesktopsSnapshot) {
         let layoutChanged = next.allDesktops.map(\.id) != snapshot.allDesktops.map(\.id)
         snapshot = next
+        let count = next.allDesktops.count
+        if count != desktopCount { desktopCount = count }
         if layoutChanged { reloadShortcuts() }
     }
 }

@@ -23,18 +23,25 @@ struct PillSurface: ViewModifier {
 
     @Environment(StyleSettings.self) private var style
     @Environment(\.barMetrics) private var metrics
+    @Environment(\.pillStyleOverride) private var override
 
     func body(content: Content) -> some View {
-        let shape = PillShape(placement: style.placement, cornerRadius: metrics.cornerRadius)
+        let placement = override.placement ?? style.placement
+        let shape = PillShape(placement: placement, cornerRadius: metrics.cornerRadius)
         content
-            .padding(.leading, paddedEdges.contains(.leading) ? metrics.padding : 0)
-            .padding(.trailing, paddedEdges.contains(.trailing) ? metrics.padding : 0)
+            .padding(.leading, paddedEdges.contains(.leading) ? metrics.horizontalPadding : 0)
+            .padding(.trailing, paddedEdges.contains(.trailing) ? metrics.horizontalPadding : 0)
             .frame(height: metrics.pillHeight)
             // Anything animating in or out stays inside the pill.
             .clipShape(shape)
             // Drawn with the content so the outline sits above the glass, not under it.
             .overlay { PillOutline(shape: shape, isHighlighted: isHighlighted) }
-            .modifier(PillMaterialFill(material: style.material, tint: HexColor.color(style.tintHex), shape: shape))
+            .modifier(PillMaterialFill(
+                material: override.material ?? style.material,
+                tint: HexColor.color(style.tintHex),
+                shape: shape,
+                geometry: GlassGeometry(cornerRadius: metrics.cornerRadius, isNotch: placement == .notch)
+            ))
             .contentShape(shape)
     }
 }
@@ -47,11 +54,12 @@ struct InnerPillSurface: ViewModifier {
 
     @Environment(StyleSettings.self) private var style
     @Environment(\.barMetrics) private var metrics
+    @Environment(\.pillStyleOverride) private var override
 
     func body(content: Content) -> some View {
-        let shape = PillShape(placement: style.placement, cornerRadius: metrics.cornerRadius)
+        let shape = PillShape(placement: override.placement ?? style.placement, cornerRadius: metrics.cornerRadius)
         content
-            .padding(.horizontal, metrics.padding)
+            .padding(.horizontal, metrics.horizontalPadding)
             .pillBand()
             .background(HexColor.color(style.innerTintHex), in: shape)
             .overlay { PillOutline(shape: shape, isHighlighted: isHighlighted) }
@@ -79,15 +87,17 @@ private struct PillOutline: View {
     let isHighlighted: Bool
 
     @Environment(StyleSettings.self) private var style
+    @Environment(\.pillStyleOverride) private var override
 
     var body: some View {
         let width = style.borderWidth
+        let isNotch = (override.placement ?? style.placement) == .notch
         shape
             .strokeBorder(HexColor.color(isHighlighted ? style.activeBorderHex : style.borderHex), lineWidth: width)
             .mask {
                 VStack(spacing: 0) {
                     Rectangle()
-                    Color.clear.frame(height: style.placement == .notch ? width : 0)
+                    Color.clear.frame(height: isNotch ? width : 0)
                 }
             }
     }

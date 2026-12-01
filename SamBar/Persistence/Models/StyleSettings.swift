@@ -4,9 +4,9 @@ import SwiftData
 /// Every visual decision in the bar: surface, geometry, text, icons and
 /// calendar title presentation. Pages other than Style hold behaviour only.
 ///
-/// Geometry is deliberately two numbers: `spacing` outside pills and `padding`
-/// inside them. Everything else (height, corner clearance, Rectangle's gaps)
-/// is derived from these by `BarMetrics`.
+/// Geometry is deliberately three numbers: `spacing` outside pills, and
+/// horizontal and vertical padding inside them. Everything else (height,
+/// Rectangle's gaps) is derived from these by `BarMetrics`.
 @Model
 final class StyleSettings: SingletonModel {
     var createdAt = Date.now
@@ -22,14 +22,28 @@ final class StyleSettings: SingletonModel {
     /// Corner radius as a fraction of half the pill height: 1 is a full capsule.
     var cornerRoundness = 0.8
 
+    // MARK: SamBar Glass
+
+    /// 0…1: how strongly a pill's rim bends what is behind it.
+    var glassRefraction = 0.6
+    /// Blur radius of the glass, in points.
+    var glassFrost = 1.5
+    /// 0…1: brightness of the specular rim.
+    var glassHighlight = 0.45
+    /// 0…1: colour separation at the rim.
+    var glassDispersion = 0.25
+
     // MARK: Layout
 
     /// Space around every pill: between pills, to the screen's side edges, to the
     /// bottom edge when floating, and between Rectangle's windows and the bar.
     var spacing = 6.0
-    /// Space between a pill's edge and its content, on every side (except the
-    /// bottom in notch placement, where content sits on the bezel).
-    var padding = 3.0
+    /// Space beside content in a pill: at its sides, beside labels and titles,
+    /// and between app icons.
+    @Attribute(originalName: "padding") var horizontalPadding = 6.0
+    /// Space above content in a pill (and below it when floating; notch pills
+    /// sit on the bezel).
+    var verticalPadding = 3.0
 
     // MARK: Text
 

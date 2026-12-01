@@ -31,6 +31,8 @@ struct BarRootView: View {
         .padding(.horizontal, metrics.spacing)
         .padding(.bottom, metrics.isNotch ? 0 : metrics.spacing)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+        // The window is exactly the captured strip, so glass finds its backdrop here.
+        .coordinateSpace(.named(BackdropFeed.coordinateSpace))
         .environment(\.barMetrics, metrics)
         .animation(.smooth(duration: style.animationDuration), value: shown)
         .contextMenu { BarContextMenu() }

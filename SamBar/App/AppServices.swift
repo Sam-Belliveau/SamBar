@@ -17,6 +17,9 @@ final class AppServices {
     private let relay: WorkspaceEventRelay
     private let navigator: DesktopNavigator
     private let rectangle: RectangleGapsSync
+    private let backdrop = BackdropCapture()
+    private var backdropTracking: Task<Void, Never>?
+    private var screenTracking: Task<Void, Never>?
     private lazy var bars = BarWindowsController(
         metrics: { [store] in BarMetrics(style: store.style) },
         appearance: { [store] in store.style.appearance },
@@ -53,6 +56,28 @@ final class AppServices {
         assignments.start()
         rectangle.start()
         bars.start()
+        startBackdropCapture()
+    }
+
+    /// Keeps the backdrop streams in step with the material, bar height and
+    /// permission, and restarts them when displays are added or rearranged.
+    private func startBackdropCapture() {
+        let screenChanges = NotificationCenter.default
+            .notifications(named: NSApplication.didChangeScreenParametersNotification)
+        screenTracking = Task { [backdrop] in
+            for await _ in screenChanges.map({ _ in () }) {
+                await backdrop.restart()
+            }
+        }
+        backdropTracking = ObservationTracking.track { [store, permissions] in
+            BackdropCapture.Request(
+                isEnabled: store.style.material == .samBarGlass,
+                barHeight: BarMetrics(style: store.style).windowHeight,
+                hasPermission: permissions.hasScreenCapture
+            )
+        } onChange: { [backdrop] request in
+            Task { await backdrop.apply(request) }
+        }
     }
 
     func openSettings(_ section: SettingsSection?) {
@@ -70,7 +95,10 @@ final class AppServices {
     }
 
     private func makeBarView(for screen: ScreenDescriptor) -> NSView {
-        let view = NSHostingView(rootView: BarRootView(screen: screen).modifier(SamBarEnvironment(services: self)))
+        let root = BarRootView(screen: screen)
+            .environment(\.backdropFeed, backdrop.feed(for: screen.displayID))
+            .modifier(SamBarEnvironment(services: self))
+        let view = NSHostingView(rootView: root)
         view.sizingOptions = []
         return view
     }
