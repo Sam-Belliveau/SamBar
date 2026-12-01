@@ -5,8 +5,9 @@ import SwiftUI
 ///
 /// Inside a pill, `horizontalPadding` separates content from the sides and from
 /// other content (between icons, between a title and its time), and
-/// `verticalPadding` sits above it — and below it when floating; notch pills grow
-/// out of the bezel. A pill is as tall as its tallest content plus that padding,
+/// `verticalPadding` sits above it — and below it when floating; notch pills
+/// grow out of the bezel, with a hairline (`notchBottomInset`) so icons don't
+/// touch it. A pill is as tall as its tallest content plus that padding,
 /// and its corner radius is a fraction of the height that never changes padding.
 /// Changing the font size therefore resizes pills, windows and Rectangle's gaps
 /// together, and no setting can make content clip.
@@ -33,10 +34,13 @@ struct BarMetrics: Equatable, Sendable {
     let visibleHeight: CGFloat
 
     var topPadding: CGFloat { verticalPadding }
-    var bottomPadding: CGFloat { isNotch ? 0 : verticalPadding }
+    var bottomPadding: CGFloat { isNotch ? Self.notchBottomInset : verticalPadding }
     var pillHeight: CGFloat { topPadding + contentHeight + bottomPadding }
     /// Floating pills sit `spacing` above the screen edge, like every other gap.
     var windowHeight: CGFloat { pillHeight + (isNotch ? 0 : spacing) }
+
+    /// Space below content in notch pills.
+    static let notchBottomInset: CGFloat = 1
 
     static let placeholder = Self(
         isNotch: true,
@@ -58,7 +62,7 @@ extension BarMetrics {
         let content = max(icon, style.barFonts.map(\.lineHeight).max() ?? 0)
         let visible = max(icon, style.barFonts.map(\.capHeight).max() ?? 0)
         let isNotch = (placement ?? style.placement) == .notch
-        let height = content + style.verticalPadding * (isNotch ? 1 : 2)
+        let height = content + style.verticalPadding + (isNotch ? Self.notchBottomInset : style.verticalPadding)
         self.init(
             isNotch: isNotch,
             contentHeight: content,
