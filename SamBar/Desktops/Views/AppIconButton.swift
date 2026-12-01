@@ -7,16 +7,18 @@ struct AppIconButton: View {
     let desktop: Desktop
 
     @Environment(DesktopSettings.self) private var settings
+    @Environment(StyleSettings.self) private var style
+    @Environment(\.barMetrics) private var metrics
     @Environment(\.barActions) private var actions
     @State private var isHovered = false
 
     var body: some View {
-        let size = settings.iconSize
+        let size = metrics.iconSize
         AppIconView(bundleURL: app.bundleURL, size: size)
             .grayscale(isMonochrome ? 1 : 0)
             .overlay(alignment: .topTrailing) {
                 if app.isVisiting && settings.showsVisitingBadge {
-                    VisitingBadge(diameter: size * 0.32, colorHex: settings.visitingBadgeHex)
+                    VisitingBadge(diameter: size * 0.32, colorHex: style.badgeHex)
                 }
             }
             .scaleEffect(isHovered ? 1.12 : 1)
@@ -27,7 +29,7 @@ struct AppIconButton: View {
     }
 
     private var isMonochrome: Bool {
-        switch settings.iconStyle {
+        switch style.iconStyle {
         case .color: false
         case .monochrome: true
         case .colorWhenActive: !desktop.isActive
@@ -41,7 +43,7 @@ struct AppIconButton: View {
 }
 
 /// The small dot marking a visiting window. It sits inside the icon's top-right
-/// corner rather than overhanging it, so large icons can't push it off the bar.
+/// corner rather than overhanging it, so it can never be clipped by the pill.
 struct VisitingBadge: View {
     let diameter: CGFloat
     let colorHex: String
@@ -51,6 +53,5 @@ struct VisitingBadge: View {
             .fill(HexColor.color(colorHex))
             .overlay { Circle().stroke(.black.opacity(0.35), lineWidth: 0.5) }
             .frame(width: diameter, height: diameter)
-            .offset(x: diameter * 0.2)
     }
 }
