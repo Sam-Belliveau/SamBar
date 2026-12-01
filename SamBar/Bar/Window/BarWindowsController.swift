@@ -9,6 +9,8 @@ final class BarWindowsController {
     private let metrics: @MainActor () -> BarMetrics
     private let makeContent: ContentFactory
     private var panels: [CGDirectDisplayID: BarPanel] = [:]
+    /// Holds the bar windows still during desktop swipes; nil if unavailable.
+    private lazy var stickySpace = StickySpace()
     private var tasks: [Task<Void, Never>] = []
 
     init(
@@ -43,12 +45,18 @@ final class BarWindowsController {
             panel.close()
             panels[id] = nil
         }
+        var created: [BarPanel] = []
         for screen in screens where panels[screen.displayID] == nil {
             let panel = BarPanel()
             panel.contentView = makeContent(screen)
             panels[screen.displayID] = panel
+            created.append(panel)
         }
         layoutPanels()
+        // A window has a WindowServer ID only once it is on screen.
+        for panel in created {
+            stickySpace?.adopt(CGWindowID(panel.windowNumber))
+        }
     }
 
     private func layoutPanels() {
