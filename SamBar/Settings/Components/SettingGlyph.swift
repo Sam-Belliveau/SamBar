@@ -6,7 +6,7 @@ enum SettingGlyph {
     case spacing
     case horizontalPadding
     case verticalPadding
-    case bottomPadding
+    case bottomGap
     case roundness
     case titleWidth
     case iconSize
@@ -31,7 +31,7 @@ struct SettingGlyphView: View {
         case .spacing: spacing
         case .horizontalPadding: padding(.beside)
         case .verticalPadding: padding(.above)
-        case .bottomPadding: padding(.below)
+        case .bottomGap: bottomGap
         case .roundness: roundness
         case .titleWidth: titleWidth
         case .iconSize: iconSize
@@ -50,10 +50,10 @@ struct SettingGlyphView: View {
         }
     }
 
-    private enum PaddingBand { case beside, above, below }
+    private enum PaddingBand { case beside, above }
 
     /// A pill and its content, with only the padding being set highlighted:
-    /// the bands beside the content, or the band above or below it.
+    /// the bands beside the content, or the band above it.
     private func padding(_ band: PaddingBand) -> some View {
         ZStack {
             Capsule().stroke(style: stroke)
@@ -62,13 +62,21 @@ struct SettingGlyphView: View {
                 VStack(spacing: 1) {
                     if band == .above { Rectangle().fill(Color.accentColor).frame(height: 2.5) }
                     RoundedRectangle(cornerRadius: 1).fill(.primary.opacity(0.6))
-                    if band == .below { Rectangle().fill(Color.accentColor).frame(height: 2.5) }
                 }
                 if band == .beside { Rectangle().fill(Color.accentColor).frame(width: 2.5) }
             }
             .padding(.horizontal, band == .beside ? 3 : 5)
             .padding(.top, band == .above ? 2 : 3)
-            .padding(.bottom, band == .below ? 2 : 3)
+            .padding(.bottom, 3)
+        }
+    }
+
+    /// A pill above the screen's edge, with the gap between them highlighted.
+    private var bottomGap: some View {
+        VStack(spacing: 0) {
+            Capsule().stroke(style: stroke).frame(width: 16, height: 8)
+            Rectangle().fill(Color.accentColor).frame(width: 2, height: 4)
+            Rectangle().fill(.primary).frame(height: 1.2)
         }
     }
 

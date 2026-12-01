@@ -16,7 +16,7 @@ struct StylePreview: View {
             ZStack(alignment: .bottom) {
                 backdrop(size: proxy.size)
                 SampleDesktopPill()
-                    .padding(.bottom, placement == .floating ? metrics.spacing : 0)
+                    .padding(.bottom, placement == .floating ? metrics.bottomGap : 0)
             }
             .frame(width: proxy.size.width, height: proxy.size.height)
             .task(id: PreviewKey(size: proxy.size, hasWallpaper: wallpaper != nil)) {

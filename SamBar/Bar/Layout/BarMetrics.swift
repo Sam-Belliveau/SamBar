@@ -5,8 +5,9 @@ import SwiftUI
 ///
 /// Inside a pill, `horizontalPadding` separates content from the sides and from
 /// other content (between icons, between a title and its time), and
-/// `verticalPadding` sits above it and `bottomPadding` below it; notch pills
-/// grow out of the bezel. A pill is as tall as its tallest content plus that padding,
+/// `verticalPadding` sits above it — and below it when floating; notch pills
+/// grow out of the bezel, with a hairline (`notchBottomInset`) so icons don't
+/// touch it. A pill is as tall as its tallest content plus that padding,
 /// and its corner radius is a fraction of the height that never changes padding.
 /// Changing the font size therefore resizes pills, windows and Rectangle's gaps
 /// together, and no setting can make content clip.
@@ -21,12 +22,12 @@ struct BarMetrics: Equatable, Sendable {
     let contentHeight: CGFloat
     /// Beside and between content.
     let horizontalPadding: CGFloat
-    /// Above content.
+    /// Above content, and below it when floating.
     let verticalPadding: CGFloat
-    /// Below content.
-    let bottomPadding: CGFloat
     /// `StyleSettings.spacing`: around every pill.
     let spacing: CGFloat
+    /// Between floating pills and the bottom of the screen.
+    let bottomGap: CGFloat
     let cornerRadius: CGFloat
     let iconSize: CGFloat
     /// Extra space beside each icon when the text is taller than the icons.
@@ -35,17 +36,20 @@ struct BarMetrics: Equatable, Sendable {
     let visibleHeight: CGFloat
 
     var topPadding: CGFloat { verticalPadding }
+    var bottomPadding: CGFloat { isNotch ? Self.notchBottomInset : verticalPadding }
     var pillHeight: CGFloat { topPadding + contentHeight + bottomPadding }
-    /// Floating pills sit `spacing` above the screen edge, like every other gap.
-    var windowHeight: CGFloat { pillHeight + (isNotch ? 0 : spacing) }
+    var windowHeight: CGFloat { pillHeight + (isNotch ? 0 : bottomGap) }
+
+    /// Space below content in notch pills.
+    static let notchBottomInset: CGFloat = 1
 
     static let placeholder = Self(
         isNotch: true,
         contentHeight: 17,
         horizontalPadding: 6,
         verticalPadding: 3,
-        bottomPadding: 1.5,
         spacing: 6,
+        bottomGap: 3,
         cornerRadius: 8,
         iconSize: 17,
         iconInset: 0,
@@ -60,14 +64,14 @@ extension BarMetrics {
         let content = max(icon, style.barFonts.map(\.lineHeight).max() ?? 0)
         let visible = max(icon, style.barFonts.map(\.capHeight).max() ?? 0)
         let isNotch = (placement ?? style.placement) == .notch
-        let height = content + style.verticalPadding + style.bottomPadding
+        let height = content + style.verticalPadding + (isNotch ? Self.notchBottomInset : style.verticalPadding)
         self.init(
             isNotch: isNotch,
             contentHeight: content,
             horizontalPadding: style.horizontalPadding,
             verticalPadding: style.verticalPadding,
-            bottomPadding: style.bottomPadding,
             spacing: style.spacing,
+            bottomGap: style.bottomGap,
             cornerRadius: style.cornerRoundness.clamped(to: 0...1) * height / 2,
             iconSize: style.iconSize,
             iconInset: (visible - style.iconSize) / 2,

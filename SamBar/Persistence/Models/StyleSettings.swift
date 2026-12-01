@@ -34,14 +34,14 @@ final class StyleSettings: SingletonModel {
     /// Space around every pill: between pills, to the screen's side edges, to the
     /// bottom edge when floating, and between Rectangle's windows and the bar.
     var spacing = 8.0
+    /// Space between floating pills and the bottom of the screen; half the
+    /// spacing by default. Notch pills sit on the screen edge.
+    var bottomGap = 4.0
     /// Space beside content in a pill: at its sides, beside labels and titles,
     /// and between app icons.
     @Attribute(originalName: "padding") var horizontalPadding = 6.0
     /// Space above content in a pill.
     var verticalPadding = 6.0
-    /// Space below content in a pill, between it and the screen edge in notch
-    /// placement; half the space above by default.
-    var bottomPadding = 3.0
 
     // MARK: Text
 

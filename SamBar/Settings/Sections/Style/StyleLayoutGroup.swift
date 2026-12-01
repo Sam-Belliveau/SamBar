@@ -13,6 +13,15 @@ struct StyleLayoutGroup: View {
                 value: $style.spacing,
                 range: 0...16
             )
+            // Notch pills sit on the screen edge.
+            if style.placement == .floating {
+                SettingsSlider(
+                    title: "Gap below pills",
+                    icon: .glyph(.bottomGap),
+                    value: $style.bottomGap,
+                    range: 0...16
+                )
+            }
             SettingsSlider(
                 title: "Padding beside content",
                 icon: .glyph(.horizontalPadding),
@@ -23,12 +32,6 @@ struct StyleLayoutGroup: View {
                 title: "Padding above content",
                 icon: .glyph(.verticalPadding),
                 value: $style.verticalPadding,
-                range: 0...16
-            )
-            SettingsSlider(
-                title: "Padding below content",
-                icon: .glyph(.bottomPadding),
-                value: $style.bottomPadding,
                 range: 0...16
             )
         }
