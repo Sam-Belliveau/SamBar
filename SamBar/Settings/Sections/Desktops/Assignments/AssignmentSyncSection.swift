@@ -11,14 +11,13 @@ struct AssignmentSyncSection: View {
         SettingsGroup(
             "Desktop Assignments",
             systemImage: "square.grid.3x1.below.line.grid.1x2",
-            footer: "Drag apps between desktops below. Applying restarts the Dock, which is how macOS "
-                + "reloads assignments."
+            footer: "Applying restarts the Dock."
         ) {
-            Picker(selection: $general.assignmentSyncMode) {
-                ForEach(AssignmentSyncMode.allCases) { Text($0.title).tag($0) }
-            } label: {
-                Label("Update macOS", systemImage: "arrow.triangle.2.circlepath")
-            }
+            SettingsPicker(
+                title: "Update macOS",
+                icon: "arrow.triangle.2.circlepath",
+                selection: $general.assignmentSyncMode
+            )
             LabeledContent {
                 HStack {
                     Button("Import from macOS") {

@@ -13,23 +13,25 @@ struct StyleAppearanceGroup: View {
                 selection: $style.placement,
                 options: PillPlacement.allCases,
                 name: \.title
-            ) { PlacementPreview(placement: $0) }
+            ) { StylePreview(placement: $0, material: style.material) }
             VisualOptionPicker(
                 title: "Material",
                 systemImage: "circle.lefthalf.filled",
                 selection: $style.material,
                 options: PillMaterial.allCases,
                 name: \.title
-            ) { MaterialPreview(material: $0) }
-            Picker(selection: $style.appearance) {
-                ForEach(BarAppearance.allCases) { Text($0.title).tag($0) }
+            ) { StylePreview(placement: style.placement, material: $0) }
+            LabeledContent {
+                Picker("Glass", selection: $style.appearance) {
+                    ForEach(BarAppearance.allCases) { Text($0.title).tag($0) }
+                }
+                .labelsHidden()
+                .pickerStyle(.segmented)
+                .fixedSize()
             } label: {
                 Label("Glass", systemImage: "circle.righthalf.filled")
             }
-            .pickerStyle(.segmented)
-            ColorPicker(selection: $style.tintHex.asColor) {
-                Label("Tint", systemImage: "drop")
-            }
+            SettingsColorRow(title: "Tint", icon: "drop", hex: $style.tintHex)
             SettingsSlider(
                 title: "Corner roundness",
                 icon: .glyph(.roundness),

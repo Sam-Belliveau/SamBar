@@ -6,12 +6,16 @@ struct FontFamilyPicker: View {
     @Binding var family: String
 
     var body: some View {
-        Picker(selection: $family) {
-            Text("System (SF Pro)").tag("")
-            Divider()
-            ForEach(NSFontManager.shared.availableFontFamilies, id: \.self) { name in
-                Text(name).tag(name)
+        LabeledContent {
+            Picker("Font", selection: $family) {
+                Text("System (SF Pro)").tag("")
+                Divider()
+                ForEach(NSFontManager.shared.availableFontFamilies, id: \.self) { name in
+                    Text(name).tag(name)
+                }
             }
+            .labelsHidden()
+            .fixedSize()
         } label: {
             Label("Font", systemImage: "textformat")
         }

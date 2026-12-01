@@ -13,7 +13,11 @@ struct CalendarSourcesSection: View {
                 Label("Calendars on this Mac", systemImage: "laptopcomputer")
             }
             if settings.usesSystemCalendars && !permissions.hasCalendarAccess {
-                Button("Allow Calendar Access…") { Task { await permissions.requestCalendarAccess() } }
+                LabeledContent {
+                    Button("Allow…") { Task { await permissions.requestCalendarAccess() } }
+                } label: {
+                    Label("Calendar access is off", systemImage: "exclamationmark.triangle")
+                }
             }
             Toggle(isOn: $settings.usesGoogleCalendar) {
                 Label("Google Calendar", systemImage: "globe")
@@ -24,15 +28,19 @@ struct CalendarSourcesSection: View {
 
     @ViewBuilder private var googleAccountRow: some View {
         if google.isSignedIn {
-            LabeledContent(google.email ?? "Signed in") {
+            LabeledContent {
                 Button("Sign Out", action: google.signOut)
+            } label: {
+                Label(google.email ?? "Signed in", systemImage: "person.crop.circle.badge.checkmark")
             }
         } else {
-            LabeledContent("Not signed in") {
+            LabeledContent {
                 Button("Sign in with Google") {
                     Task { await google.signIn(clientID: settings.googleClientID) }
                 }
                 .disabled(settings.googleClientID.isEmpty || google.isSigningIn)
+            } label: {
+                Label("Not signed in", systemImage: "person.crop.circle")
             }
             if let error = google.lastError {
                 Text(error).foregroundStyle(.red)

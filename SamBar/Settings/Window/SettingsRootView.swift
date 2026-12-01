@@ -19,7 +19,6 @@ struct SettingsRootView: View {
             .navigationSplitViewColumnWidth(min: 190, ideal: 210, max: 260)
         } detail: {
             detail(navigation.selection ?? .application)
-                .formStyle(.grouped)
                 // A fresh view per page, so collapsed groups reset when you come back.
                 .id(navigation.selection)
                 .navigationTitle((navigation.selection ?? .application).title)

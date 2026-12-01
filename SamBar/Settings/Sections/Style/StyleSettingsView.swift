@@ -4,8 +4,9 @@ import SwiftUI
 /// to the most specific (calendar titles), with rarely needed ones under Advanced.
 struct StyleSettingsView: View {
     var body: some View {
-        Form {
+        SettingsPage {
             StyleAppearanceGroup()
+            StyleGlassGroup()
             StyleLayoutGroup()
             StyleTextGroup()
             StyleIconsGroup()

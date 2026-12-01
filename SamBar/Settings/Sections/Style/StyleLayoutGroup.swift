@@ -6,14 +6,7 @@ struct StyleLayoutGroup: View {
 
     var body: some View {
         @Bindable var style = style
-        SettingsGroup(
-            "Layout",
-            systemImage: "square.dashed",
-            footer: "Spacing surrounds every pill: between pills, at the screen's edges, and between "
-                + "windows and the bar. Padding surrounds the content inside a pill; notch pills use "
-                + "half of it above the content and none below, where they meet the screen edge. "
-                + "The bar's height follows from the text size and padding."
-        ) {
+        SettingsGroup("Layout", systemImage: "square.dashed") {
             SettingsSlider(
                 title: "Spacing",
                 icon: .glyph(.spacing),
@@ -21,9 +14,15 @@ struct StyleLayoutGroup: View {
                 range: 0...16
             )
             SettingsSlider(
-                title: "Padding",
-                icon: .glyph(.padding),
-                value: $style.padding,
+                title: "Padding beside content",
+                icon: .glyph(.horizontalPadding),
+                value: $style.horizontalPadding,
+                range: 0...16
+            )
+            SettingsSlider(
+                title: "Padding above content",
+                icon: .glyph(.verticalPadding),
+                value: $style.verticalPadding,
                 range: 0...16
             )
         }

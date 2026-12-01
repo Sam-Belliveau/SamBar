@@ -1,27 +1,27 @@
 import SwiftData
 import SwiftUI
 
-/// What the desktop pills show, then which apps belong on which desktop.
+/// What the desktop pills show, which apps belong on which desktop, and
+/// (at the bottom, collapsed) advanced options.
 struct DesktopsSettingsView: View {
     @Environment(DesktopsModel.self) private var desktops
     @Query(sort: \DesktopGroup.desktopNumber) private var groups: [DesktopGroup]
 
     var body: some View {
-        Form {
+        SettingsPage {
             DesktopLabelsGroup()
             DesktopAppsGroup()
-            DesktopsAdvancedGroup()
             AssignmentSyncSection()
             ForEach(desktopNumbers, id: \.self) { number in
                 DesktopGroupSection(number: number, group: groups.first { $0.desktopNumber == number })
             }
+            DesktopsAdvancedGroup()
         }
     }
 
     /// Every existing desktop plus any with saved rules, then "All Desktops".
     private var desktopNumbers: [Int] {
-        let live = desktops.snapshot.allDesktops.count
-        let highest = max(live, groups.map(\.desktopNumber).max() ?? 0, 1)
+        let highest = max(desktops.desktopCount, groups.map(\.desktopNumber).max() ?? 0, 1)
         return Array(1...highest) + [DesktopGroup.allDesktops]
     }
 }
@@ -33,11 +33,7 @@ private struct DesktopLabelsGroup: View {
     var body: some View {
         @Bindable var settings = settings
         SettingsGroup("Labels", systemImage: "tag") {
-            Picker(selection: $settings.labelStyle) {
-                ForEach(DesktopLabelStyle.allCases) { Text($0.title).tag($0) }
-            } label: {
-                Label("Show", systemImage: "textformat")
-            }
+            SettingsPicker(title: "Show", icon: "textformat", selection: $settings.labelStyle)
             Toggle(isOn: $settings.showsEmptyDesktops) {
                 Label("Show desktops with no windows", systemImage: "rectangle.dashed")
             }
@@ -51,26 +47,16 @@ private struct DesktopAppsGroup: View {
 
     var body: some View {
         @Bindable var settings = settings
-        SettingsGroup(
-            "Apps",
-            systemImage: "app.badge",
-            footer: "A red dot marks a window that is on a different desktop than its app is assigned to."
-        ) {
-            Picker(selection: $settings.iconOrder) {
-                ForEach(AppIconOrder.allCases) { Text($0.title).tag($0) }
-            } label: {
-                Label("Order", systemImage: "arrow.up.arrow.down")
-            }
+        SettingsGroup("Apps", systemImage: "app.badge") {
+            SettingsPicker(title: "Order", icon: "arrow.up.arrow.down", selection: $settings.iconOrder)
             LabeledContent {
                 HStack(spacing: 12) {
                     IconCollapsePreview(count: settings.collapsedIconCount)
                         .animation(.snappy, value: settings.collapsedIconCount)
-                    Stepper("", value: $settings.collapsedIconCount, in: 1...12)
-                        .labelsHidden()
+                    PlusMinusButtons(value: $settings.collapsedIconCount, range: 1...12)
                 }
             } label: {
                 Label("Icons before collapsing", systemImage: "ellipsis.rectangle")
-                Text("Hover the ⋯ to see the rest.")
             }
             Toggle(isOn: $settings.showsVisitingBadge) {
                 Label("Mark visiting windows", systemImage: "smallcircle.filled.circle")

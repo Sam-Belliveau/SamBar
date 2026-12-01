@@ -8,12 +8,14 @@ import Observation
 final class PermissionsModel {
     private(set) var hasAccessibility = AccessibilityPermission.isGranted
     private(set) var calendarStatus = EKEventStore.authorizationStatus(for: .event)
+    private(set) var hasScreenCapture = ScreenCapturePermission.isGranted
 
     var hasCalendarAccess: Bool { calendarStatus == .fullAccess }
 
     func refresh() {
         hasAccessibility = AccessibilityPermission.isGranted
         calendarStatus = EKEventStore.authorizationStatus(for: .event)
+        hasScreenCapture = ScreenCapturePermission.isGranted
     }
 
     func monitorWhileVisible() async {

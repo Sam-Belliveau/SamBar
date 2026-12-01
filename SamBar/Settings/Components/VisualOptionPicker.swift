@@ -13,7 +13,7 @@ struct VisualOptionPicker<Option: Hashable & Identifiable, Preview: View>: View 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Label(title, systemImage: systemImage)
-            HStack(spacing: 12) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 260), spacing: 12)], spacing: 12) {
                 ForEach(options) { option in
                     tile(option)
                 }
@@ -31,7 +31,7 @@ struct VisualOptionPicker<Option: Hashable & Identifiable, Preview: View>: View 
             VStack(spacing: 6) {
                 preview(option)
                     .frame(maxWidth: .infinity)
-                    .frame(height: 72)
+                    .frame(height: 80)
                     .clipShape(outline)
                     .overlay {
                         outline.strokeBorder(

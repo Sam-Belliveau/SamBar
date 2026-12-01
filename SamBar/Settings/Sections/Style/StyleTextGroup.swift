@@ -14,27 +14,14 @@ struct StyleTextGroup: View {
                 value: $style.fontSize,
                 range: 10...24
             )
-            Picker(selection: $style.strongWeight) {
-                ForEach(FontWeight.allCases) { Text($0.title).tag($0) }
-            } label: {
-                Label("Labels and times", systemImage: "bold")
-            }
-            Picker(selection: $style.titleWeight) {
-                ForEach(FontWeight.allCases) { Text($0.title).tag($0) }
-            } label: {
-                Label("Event titles", systemImage: "character")
-            }
+            SettingsPicker(title: "Labels and times", icon: "bold", selection: $style.strongWeight)
+            SettingsPicker(title: "Event titles", icon: "character", selection: $style.titleWeight)
             Toggle(isOn: $style.usesAutomaticTextColor) {
                 Label("Automatic color", systemImage: "circle.lefthalf.filled.inverse")
-                Text("Adapts to what's behind the glass.")
             }
             if !style.usesAutomaticTextColor {
-                ColorPicker(selection: $style.primaryTextHex.asColor) {
-                    Label("Labels and times", systemImage: "paintpalette")
-                }
-                ColorPicker(selection: $style.secondaryTextHex.asColor) {
-                    Label("Event titles", systemImage: "paintpalette")
-                }
+                SettingsColorRow(title: "Label and time color", icon: "paintpalette", hex: $style.primaryTextHex)
+                SettingsColorRow(title: "Event title color", icon: "paintpalette", hex: $style.secondaryTextHex)
             }
         }
     }
@@ -55,11 +42,7 @@ struct StyleIconsGroup: View {
                 step: 0.05,
                 unit: .percent
             )
-            Picker(selection: $style.iconStyle) {
-                ForEach(AppIconStyle.allCases) { Text($0.title).tag($0) }
-            } label: {
-                Label("Color", systemImage: "swatchpalette")
-            }
+            SettingsPicker(title: "Color", icon: "swatchpalette", selection: $style.iconStyle)
         }
     }
 }

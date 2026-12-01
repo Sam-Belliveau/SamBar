@@ -4,7 +4,8 @@ import SwiftUI
 /// of pills with the part the setting changes highlighted in the accent color.
 enum SettingGlyph {
     case spacing
-    case padding
+    case horizontalPadding
+    case verticalPadding
     case roundness
     case titleWidth
     case iconSize
@@ -27,7 +28,8 @@ struct SettingGlyphView: View {
     @ViewBuilder private var drawing: some View {
         switch glyph {
         case .spacing: spacing
-        case .padding: padding
+        case .horizontalPadding: padding(horizontal: true)
+        case .verticalPadding: padding(horizontal: false)
         case .roundness: roundness
         case .titleWidth: titleWidth
         case .iconSize: iconSize
@@ -46,12 +48,22 @@ struct SettingGlyphView: View {
         }
     }
 
-    /// A pill with the space between its edge and its content highlighted.
-    private var padding: some View {
+    /// A pill and its content, with only the padding being set highlighted:
+    /// the bands beside the content, or the band above it.
+    private func padding(horizontal: Bool) -> some View {
         ZStack {
-            Capsule().fill(Color.accentColor.opacity(0.45))
             Capsule().stroke(style: stroke)
-            Capsule().fill(.primary.opacity(0.55)).padding(3.5)
+            HStack(spacing: 1) {
+                if horizontal { Rectangle().fill(Color.accentColor).frame(width: 2.5) }
+                VStack(spacing: 1) {
+                    if !horizontal { Rectangle().fill(Color.accentColor).frame(height: 2.5) }
+                    RoundedRectangle(cornerRadius: 1).fill(.primary.opacity(0.6))
+                }
+                if horizontal { Rectangle().fill(Color.accentColor).frame(width: 2.5) }
+            }
+            .padding(.horizontal, horizontal ? 3 : 5)
+            .padding(.top, horizontal ? 3 : 2)
+            .padding(.bottom, 3)
         }
     }
 

@@ -9,7 +9,16 @@ struct AppPickerSheet: View {
     @State private var search = ""
 
     var body: some View {
-        NavigationStack {
+        VStack(spacing: 0) {
+            HStack(spacing: 12) {
+                Text("Add Application").font(.title3.bold())
+                Spacer()
+                TextField("Search", text: $search, prompt: Text("Search"))
+                    .textFieldStyle(.roundedBorder)
+                    .frame(width: 200)
+            }
+            .padding(16)
+            Divider()
             List(filtered) { app in
                 Button {
                     onPick(app)
@@ -25,11 +34,12 @@ struct AppPickerSheet: View {
                 }
                 .buttonStyle(.plain)
             }
-            .searchable(text: $search, placement: .toolbar)
-            .navigationTitle("Add Application")
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+            Divider()
+            HStack {
+                Spacer()
+                Button("Cancel", role: .cancel) { dismiss() }.keyboardShortcut(.cancelAction)
             }
+            .padding(12)
         }
         .frame(width: 480, height: 520)
     }

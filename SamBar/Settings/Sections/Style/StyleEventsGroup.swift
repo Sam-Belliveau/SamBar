@@ -13,11 +13,7 @@ struct StyleEventsGroup: View {
                 value: $style.maxEventTitleWidth,
                 range: 60...320
             )
-            Picker(selection: $style.marqueeMode) {
-                ForEach(MarqueeMode.allCases) { Text($0.title).tag($0) }
-            } label: {
-                Label("Scroll long titles", icon: .glyph(.marquee))
-            }
+            SettingsPicker(title: "Scroll long titles", icon: .glyph(.marquee), selection: $style.marqueeMode)
             if style.marqueeMode != .off {
                 SettingsSlider(
                     title: "Scroll speed",

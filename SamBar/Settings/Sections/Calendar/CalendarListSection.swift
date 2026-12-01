@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Show/hide toggles for every calendar the enabled sources offer.
+/// Show/hide switches for every calendar the enabled sources offer, by account.
 struct CalendarListSection: View {
     @Environment(CalendarSettings.self) private var settings
     @Environment(CalendarModel.self) private var model
@@ -9,8 +9,10 @@ struct CalendarListSection: View {
         let calendars = model.feed.calendars
         if !calendars.isEmpty {
             SettingsGroup("Calendars", systemImage: "list.bullet") {
-                ForEach(groupedAccounts(calendars), id: \.self) { account in
-                    DisclosureGroup(account) {
+                ForEach(accounts(calendars), id: \.self) { account in
+                    SettingsDisclosure {
+                        Label(account, systemImage: "person.crop.circle")
+                    } content: {
                         ForEach(calendars.filter { $0.account == account }) { calendar in
                             Toggle(isOn: isShown(calendar)) {
                                 Label {
@@ -26,7 +28,7 @@ struct CalendarListSection: View {
         }
     }
 
-    private func groupedAccounts(_ calendars: [CalendarInfo]) -> [String] {
+    private func accounts(_ calendars: [CalendarInfo]) -> [String] {
         var seen = Set<String>()
         return calendars.map(\.account).filter { seen.insert($0).inserted }
     }

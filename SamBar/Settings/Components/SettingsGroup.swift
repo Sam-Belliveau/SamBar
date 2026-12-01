@@ -1,11 +1,13 @@
 import SwiftUI
 
-/// A settings section whose header collapses it. Groups start expanded (except
-/// Advanced ones) and reset whenever the page is shown again.
-struct SettingsGroup<Content: View>: View {
+/// A titled card of settings whose header collapses it. Opening slides the card
+/// down from under the header; closing slides it back up. Groups start
+/// expanded (except Advanced ones) and reset whenever the page is shown again.
+struct SettingsGroup<Content: View, Accessory: View>: View {
     private let title: String
-    private let systemImage: String
+    private let icon: SettingIcon
     private let footer: String?
+    private let accessory: Accessory
     private let content: Content
     @State private var isExpanded: Bool
 
@@ -14,67 +16,89 @@ struct SettingsGroup<Content: View>: View {
         systemImage: String,
         footer: String? = nil,
         startsExpanded: Bool = true,
+        @ViewBuilder accessory: () -> Accessory = { EmptyView() },
         @ViewBuilder content: () -> Content
     ) {
         self.title = title
-        self.systemImage = systemImage
+        icon = .symbol(systemImage)
         self.footer = footer
+        self.accessory = accessory()
         self.content = content()
         _isExpanded = State(initialValue: startsExpanded)
     }
 
     var body: some View {
-        Section {
-            if isExpanded { content }
-        } header: {
-            SettingsGroupHeader(title: title, systemImage: systemImage, isExpanded: $isExpanded)
-        } footer: {
-            if isExpanded, let footer {
-                Text(footer)
+        VStack(alignment: .leading, spacing: 8) {
+            SettingsGroupHeader(title: title, icon: icon, isExpanded: $isExpanded) { accessory }
+                .zIndex(1)
+            if isExpanded {
+                VStack(alignment: .leading, spacing: 6) {
+                    SettingsCard { content }
+                    if let footer {
+                        Text(footer)
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                            .padding(.horizontal, 12)
+                    }
+                }
+                .transition(Self.slide)
             }
         }
+        .clipped()
+    }
+
+    /// Slides out from under the header, fading as it goes.
+    private static var slide: AnyTransition {
+        AnyTransition(MoveTransition(edge: .top).combined(with: OpacityTransition()))
     }
 }
 
-/// A group title with its icon and a disclosure chevron; the whole row toggles.
+/// A group title with its icon and a disclosure chevron; the title toggles it.
 struct SettingsGroupHeader<Accessory: View>: View {
     let title: String
-    let systemImage: String
+    let icon: SettingIcon
     @Binding var isExpanded: Bool
-    private let accessory: Accessory
-
-    init(
-        title: String,
-        systemImage: String,
-        isExpanded: Binding<Bool>,
-        @ViewBuilder accessory: () -> Accessory = { EmptyView() }
-    ) {
-        self.title = title
-        self.systemImage = systemImage
-        _isExpanded = isExpanded
-        self.accessory = accessory()
-    }
+    @ViewBuilder let accessory: Accessory
 
     var body: some View {
         HStack(spacing: 8) {
             Button {
-                withAnimation(.snappy(duration: 0.25)) { isExpanded.toggle() }
+                withAnimation(.smooth(duration: 0.3)) { isExpanded.toggle() }
             } label: {
-                HStack(spacing: 6) {
-                    Image(systemName: "chevron.right")
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(.tertiary)
-                        .rotationEffect(.degrees(isExpanded ? 90 : 0))
-                        .frame(width: 10)
-                    Label(title, systemImage: systemImage)
-                        .font(.headline)
-                }
-                .contentShape(Rectangle())
+                Label(title, icon: icon)
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(.primary)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .focusEffectDisabled()
             accessory
             Spacer(minLength: 0)
+            DisclosureChevron(isExpanded: isExpanded) {
+                withAnimation(.smooth(duration: 0.3)) { isExpanded.toggle() }
+            }
         }
+        .padding(.horizontal, 4)
+    }
+}
+
+/// The chevron at the right end of a collapsible header: points right when
+/// closed, down when open. Clicking it toggles, like clicking the title.
+struct DisclosureChevron: View {
+    let isExpanded: Bool
+    let toggle: @MainActor () -> Void
+
+    var body: some View {
+        Button(action: toggle) {
+            Image(systemName: "chevron.right")
+                .font(.callout.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .rotationEffect(.degrees(isExpanded ? 90 : 0))
+                .frame(width: 20, height: 20)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .focusEffectDisabled()
+        .accessibilityLabel(isExpanded ? "Collapse" : "Expand")
     }
 }

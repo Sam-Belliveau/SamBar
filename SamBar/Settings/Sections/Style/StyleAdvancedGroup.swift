@@ -12,9 +12,7 @@ struct StyleAdvancedGroup: View {
                 Label("Stack labels and times in inner pills", icon: .glyph(.innerPills))
             }
             if style.stacksInnerPills {
-                ColorPicker(selection: $style.innerTintHex.asColor) {
-                    Label("Inner pill fill", systemImage: "capsule.fill")
-                }
+                SettingsColorRow(title: "Inner pill fill", icon: "capsule.fill", hex: $style.innerTintHex)
             }
             SettingsSlider(
                 title: "Outline width",
@@ -23,15 +21,9 @@ struct StyleAdvancedGroup: View {
                 range: 0...3,
                 step: 0.5
             )
-            ColorPicker(selection: $style.activeBorderHex.asColor) {
-                Label("Active outline", systemImage: "capsule")
-            }
-            ColorPicker(selection: $style.borderHex.asColor) {
-                Label("Inactive outline", systemImage: "capsule")
-            }
-            ColorPicker(selection: $style.badgeHex.asColor) {
-                Label("Visiting badge", systemImage: "circle.fill")
-            }
+            SettingsColorRow(title: "Active outline", icon: "capsule", hex: $style.activeBorderHex)
+            SettingsColorRow(title: "Inactive outline", icon: "capsule", hex: $style.borderHex)
+            SettingsColorRow(title: "Visiting badge", icon: "circle.fill", hex: $style.badgeHex)
             SettingsSlider(
                 title: "Animation",
                 icon: "timer",

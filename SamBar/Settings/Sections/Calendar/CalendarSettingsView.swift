@@ -6,7 +6,7 @@ struct CalendarSettingsView: View {
 
     var body: some View {
         @Bindable var settings = settings
-        Form {
+        SettingsPage {
             SettingsGroup("Events", systemImage: "calendar") {
                 Toggle(isOn: $settings.isEnabled) {
                     Label("Show upcoming events", systemImage: "eye")
@@ -27,19 +27,15 @@ private struct CalendarFormatGroup: View {
     var body: some View {
         @Bindable var settings = settings
         SettingsGroup("Format", systemImage: "clock") {
-            Picker(selection: $settings.timeStyle) {
-                ForEach(EventTimeStyle.allCases) { Text($0.title).tag($0) }
-            } label: {
-                Label("Time", systemImage: "hourglass")
-            }
+            SettingsPicker(title: "Time", icon: "hourglass", selection: $settings.timeStyle)
             Toggle(isOn: $settings.uses24HourClock) {
                 Label("24-hour clock", systemImage: "24.circle")
             }
-            Picker(selection: $settings.clickAction) {
-                ForEach(CalendarClickAction.allCases) { Text($0.title).tag($0) }
-            } label: {
-                Label("Clicking an event opens", systemImage: "cursorarrow.click")
-            }
+            SettingsPicker(
+                title: "Clicking an event opens",
+                icon: "cursorarrow.click",
+                selection: $settings.clickAction
+            )
         }
     }
 }
@@ -51,21 +47,35 @@ private struct CalendarAdvancedGroup: View {
     var body: some View {
         @Bindable var settings = settings
         SettingsGroup("Advanced", systemImage: "slider.horizontal.3", startsExpanded: false) {
-            Stepper(value: $settings.maxEvents, in: 1...30) {
-                Label("Show at most \(settings.maxEvents) events", systemImage: "number")
-            }
-            Stepper(value: $settings.lookaheadDays, in: 1...60) {
-                Label("Look ahead \(settings.lookaheadDays) days", systemImage: "calendar.badge.clock")
-            }
+            SettingsCounter(
+                title: "Show at most \(settings.maxEvents) events",
+                icon: "number",
+                value: $settings.maxEvents,
+                range: 1...30
+            )
+            SettingsCounter(
+                title: "Look ahead \(settings.lookaheadDays) days",
+                icon: "calendar.badge.clock",
+                value: $settings.lookaheadDays,
+                range: 1...60
+            )
             Toggle(isOn: $settings.includesAllDayEvents) {
                 Label("Include all-day events", systemImage: "sun.max")
             }
-            Stepper(value: $settings.relativeWindowMinutes, in: 0...720, step: 15) {
-                Label("Count down within \(settings.relativeWindowMinutes) min", systemImage: "timer")
-            }
-            Stepper(value: $settings.highlightMinutes, in: 0...720, step: 15) {
-                Label("Outline events within \(settings.highlightMinutes) min", systemImage: "capsule")
-            }
+            SettingsCounter(
+                title: "Count down within \(settings.relativeWindowMinutes) min",
+                icon: "timer",
+                value: $settings.relativeWindowMinutes,
+                range: 0...720,
+                step: 15
+            )
+            SettingsCounter(
+                title: "Outline events within \(settings.highlightMinutes) min",
+                icon: "capsule",
+                value: $settings.highlightMinutes,
+                range: 0...720,
+                step: 15
+            )
             SettingsSlider(
                 title: "Refresh every",
                 icon: "arrow.clockwise",
@@ -74,10 +84,12 @@ private struct CalendarAdvancedGroup: View {
                 step: 30,
                 unit: .seconds
             )
-            TextField(text: $settings.googleClientID, prompt: Text("…apps.googleusercontent.com")) {
-                Label("Google OAuth client ID", systemImage: "key")
-            }
-            .font(.body.monospaced())
+            SettingsTextRow(
+                title: "Google OAuth client ID",
+                icon: "key",
+                prompt: "…apps.googleusercontent.com",
+                text: $settings.googleClientID
+            )
         }
     }
 }

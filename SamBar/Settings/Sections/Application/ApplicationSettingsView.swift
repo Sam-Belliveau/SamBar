@@ -9,7 +9,7 @@ struct ApplicationSettingsView: View {
 
     var body: some View {
         @Bindable var general = general
-        Form {
+        SettingsPage {
             SettingsGroup("General", systemImage: "gearshape") {
                 Toggle(isOn: Binding(get: { loginItem.isEnabled }, set: loginItem.setEnabled)) {
                     Label("Open at Login", systemImage: "power")
@@ -30,13 +30,15 @@ struct ApplicationSettingsView: View {
                     isGranted: permissions.hasCalendarAccess,
                     grant: { Task { await permissions.requestCalendarAccess() } }
                 )
+                PermissionRow(
+                    title: "Screen Recording",
+                    systemImage: "rectangle.dashed.badge.record",
+                    explanation: "Only for SamBar Glass, which refracts what is behind the bar.",
+                    isGranted: permissions.hasScreenCapture,
+                    grant: ScreenCapturePermission.request
+                )
             }
-            SettingsGroup(
-                "Window Manager",
-                systemImage: "rectangle.split.2x1",
-                footer: "Rectangle and Rectangle Pro keep windows clear of the bar, using the bar's spacing "
-                    + "for the gaps around and between windows. Rectangle restarts when they change."
-            ) {
+            SettingsGroup("Window Manager", systemImage: "rectangle.split.2x1") {
                 Toggle(isOn: $general.managesRectangleGaps) {
                     Label("Match Rectangle's gaps to the bar", systemImage: "rectangle.inset.filled")
                 }
@@ -64,7 +66,11 @@ private struct ICloudSyncGroup: View {
             .disabled(!ICloudPreference.isAvailable)
             .onChange(of: syncsWithICloud) { ICloudPreference.isEnabled = syncsWithICloud }
             if ICloudPreference.isAvailable && syncsWithICloud != ModelContainerFactory.canSyncWithICloud {
-                Button("Relaunch to Apply") { Relauncher.relaunch() }
+                LabeledContent {
+                    Button("Relaunch") { Relauncher.relaunch() }
+                } label: {
+                    Label("Restart SamBar to apply", systemImage: "arrow.clockwise")
+                }
             }
         }
     }

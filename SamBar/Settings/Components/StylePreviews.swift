@@ -1,74 +1,115 @@
 import SwiftUI
 
-/// The backdrop for style previews: the bottom strip of the user's own
-/// wallpaper, where the bar really sits, so materials can be judged against
-/// real detail. Falls back to a gradient until (or if) it loads.
-struct PreviewBackdrop: View {
+/// A real desktop pill — the same views the bar draws — over the bottom of the
+/// user's wallpaper, with a chosen placement and material. The wallpaper also
+/// feeds SamBar Glass, so its preview runs the actual shader.
+struct StylePreview: View {
+    let placement: PillPlacement
+    let material: PillMaterial
+
+    @Environment(StyleSettings.self) private var style
+    @State private var feed = BackdropFeed()
     @State private var wallpaper: CGImage?
 
     var body: some View {
-        ZStack {
-            LinearGradient(colors: [.indigo, .blue, .teal, .orange], startPoint: .topLeading, endPoint: .bottomTrailing)
-            if let wallpaper {
-                Image(decorative: wallpaper, scale: 1)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-                    .clipped()
+        let metrics = BarMetrics(style: style, placement: placement)
+        GeometryReader { proxy in
+            ZStack(alignment: .bottom) {
+                backdrop(size: proxy.size)
+                SampleDesktopPill()
+                    .padding(.bottom, placement == .floating ? metrics.spacing : 0)
+            }
+            .frame(width: proxy.size.width, height: proxy.size.height)
+            .coordinateSpace(.named(BackdropFeed.coordinateSpace))
+            .task(id: PreviewKey(size: proxy.size, hasWallpaper: wallpaper != nil)) {
+                feed.image = wallpaper.flatMap { Self.bottomCrop($0, toAspectOf: proxy.size) }
+                feed.size = proxy.size
             }
         }
+        .environment(\.backdropFeed, feed)
+        .environment(\.pillStyleOverride, PillStyleOverride(placement: placement, material: material))
+        .environment(\.barMetrics, metrics)
+        .environment(\.barActions, BarActions())
+        .allowsHitTesting(false)
         .task { wallpaper = await WallpaperThumbnail.shared.image() }
     }
-}
 
-/// A miniature pill drawn with the real material code.
-struct PreviewPill: View {
-    let placement: PillPlacement
-    let material: PillMaterial
-
-    @Environment(StyleSettings.self) private var style
-
-    var body: some View {
-        let height: CGFloat = 22
-        let shape = PillShape(placement: placement, cornerRadius: style.cornerRoundness * height / 2)
-        HStack(spacing: 4) {
-            Text("⌘1").font(.system(size: 9, weight: .bold))
-            ForEach([Color.blue, .green, .orange], id: \.self) { color in
-                RoundedRectangle(cornerRadius: 3).fill(color.gradient).frame(width: 14, height: 14)
-            }
+    @ViewBuilder
+    private func backdrop(size: CGSize) -> some View {
+        if let image = feed.image {
+            Image(decorative: image, scale: 1)
+                .resizable()
+                .frame(width: size.width, height: size.height)
+        } else {
+            LinearGradient(colors: [.indigo, .teal, .orange], startPoint: .topLeading, endPoint: .bottomTrailing)
         }
-        .foregroundStyle(style.usesAutomaticTextColor ? Color.white : HexColor.color(style.primaryTextHex))
-        .padding(.horizontal, 8)
-        .frame(height: height)
-        .modifier(PillMaterialFill(material: material, tint: HexColor.color(style.tintHex), shape: shape))
+    }
+
+    /// The bottom strip of `image` with the same aspect ratio as `size`, so it
+    /// can be stretched to fill the preview exactly and glass samples line up.
+    static func bottomCrop(_ image: CGImage, toAspectOf size: CGSize) -> CGImage? {
+        guard size.width > 0, size.height > 0 else { return nil }
+        let width = CGFloat(image.width)
+        let height = CGFloat(image.height)
+        let aspect = size.width / size.height
+        let rect = width / aspect <= height
+            ? CGRect(x: 0, y: height - width / aspect, width: width, height: width / aspect)
+            : CGRect(x: (width - height * aspect) / 2, y: 0, width: height * aspect, height: height)
+        return image.cropping(to: rect.integral)
+    }
+
+    private struct PreviewKey: Hashable {
+        let width: CGFloat
+        let height: CGFloat
+        let hasWallpaper: Bool
+
+        init(size: CGSize, hasWallpaper: Bool) {
+            width = size.width
+            height = size.height
+            self.hasWallpaper = hasWallpaper
+        }
     }
 }
 
-/// Where pills sit: on the screen edge or lifted off it.
-struct PlacementPreview: View {
-    let placement: PillPlacement
-
+/// Desktop 1 with three familiar apps, one of them visiting, drawn by `DesktopPill`.
+private struct SampleDesktopPill: View {
     var body: some View {
-        PreviewBackdrop()
-            .overlay(alignment: .bottom) {
-                PreviewPill(placement: placement, material: .glass)
-                    .padding(.bottom, placement == .notch ? 0 : 6)
-            }
+        DesktopPill(desktop: Self.desktop, name: "", isExpanded: false) { _ in }
+            .fixedSize()
     }
-}
 
-/// What a material looks like over a busy wallpaper.
-struct MaterialPreview: View {
-    let material: PillMaterial
+    /// Safari ships in the System cryptex rather than /Applications.
+    private static let safariPath = "/System/Cryptexes/App/System/Applications/Safari.app"
 
-    @Environment(StyleSettings.self) private var style
+    private static let desktop = Desktop(
+        id: 0,
+        uuid: "",
+        number: 1,
+        isActive: true,
+        apps: [
+            app(1, "com.apple.finder", "Finder", "/System/Library/CoreServices/Finder.app", visiting: false),
+            app(2, "com.apple.Safari", "Safari", safariPath, visiting: true),
+            app(3, "com.apple.iCal", "Calendar", "/System/Applications/Calendar.app", visiting: false),
+        ]
+    )
 
-    var body: some View {
-        PreviewBackdrop()
-            .overlay(alignment: .bottom) {
-                PreviewPill(placement: style.placement, material: material)
-                    .padding(.bottom, style.placement == .notch ? 0 : 6)
-            }
+    private static func app(
+        _ pid: pid_t,
+        _ id: String,
+        _ name: String,
+        _ path: String,
+        visiting: Bool
+    ) -> DesktopApp {
+        DesktopApp(
+            pid: pid,
+            bundleID: id,
+            name: name,
+            bundleURL: URL(filePath: path),
+            windowIDs: [],
+            recency: UInt64(10 - pid),
+            assignedDesktop: visiting ? 2 : 1,
+            isVisiting: visiting
+        )
     }
 }
 
