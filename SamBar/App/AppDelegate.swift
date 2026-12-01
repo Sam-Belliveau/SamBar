@@ -1,0 +1,22 @@
+import AppKit
+import OSLog
+
+@MainActor
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    private var services: AppServices?
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        // As a unit-test host the app must stay inert: no bars, no Dock restarts.
+        guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
+        let services = AppServices()
+        services.start()
+        self.services = services
+        Logger.app.info("SamBar started")
+    }
+
+    /// Launching SamBar again (from Finder or Spotlight) opens its settings.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        services?.openSettings(nil)
+        return false
+    }
+}

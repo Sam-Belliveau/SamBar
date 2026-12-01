@@ -1,0 +1,76 @@
+import AppKit
+import SwiftUI
+
+/// The composition root: creates every long-lived object once, connects them,
+/// and hands views what they need through the environment.
+@MainActor
+final class AppServices {
+    let store: SettingsStore
+    let loginItem = LoginItem()
+    let permissions = PermissionsModel()
+    let appCatalog = AppCatalogModel()
+    let desktops: DesktopsModel
+    let calendar = CalendarModel()
+    let google = GoogleAccount()
+    let assignments: AssignmentCoordinator
+
+    private let relay: WorkspaceEventRelay
+    private let navigator: DesktopNavigator
+    private let rectangle: RectangleGapsSync
+    private lazy var bars = BarWindowsController(
+        metrics: { [store] in BarMetrics(store: store) },
+        makeContent: makeBarView
+    )
+    private lazy var settingsWindow = SettingsWindowController(makeContent: { [weak self] in
+        guard let self else { return AnyView(EmptyView()) }
+        return AnyView(SettingsRootView().modifier(SamBarEnvironment(services: self)))
+    })
+    private var scanIntervalTracking: Task<Void, Never>?
+
+    init() {
+        store = SettingsStore(container: ModelContainerFactory.make(syncWithICloud: ICloudPreference.isEnabled))
+        let monitor = DesktopMonitor()
+        desktops = DesktopsModel(monitor: monitor)
+        relay = WorkspaceEventRelay(monitor: monitor)
+        navigator = DesktopNavigator(model: desktops)
+        assignments = AssignmentCoordinator(store: store, desktops: desktops)
+        rectangle = RectangleGapsSync(store: store)
+        google.onChange = { [calendar] in calendar.refresh() }
+    }
+
+    func start() {
+        desktops.start()
+        relay.start()
+        let monitor = desktops.monitor
+        scanIntervalTracking = ObservationTracking.track { [store] in
+            store.general.windowScanInterval
+        } onChange: { seconds in
+            Task { await monitor.setScanInterval(seconds) }
+        }
+        Task { await desktops.monitor.start() }
+        calendar.start { [store] in store.calendar }
+        assignments.start()
+        rectangle.start()
+        bars.start()
+    }
+
+    func openSettings(_ section: SettingsSection?) {
+        settingsWindow.show(section)
+    }
+
+    var barActions: BarActions {
+        BarActions(
+            showDesktop: { [navigator] desktop in Task { await navigator.show(desktop) } },
+            focusApp: { [navigator] app, desktop in Task { await navigator.focus(app, on: desktop) } },
+            openEvent: { [store] event in CalendarOpener.open(event, action: store.calendar.clickAction) },
+            openCalendar: { [store] in CalendarOpener.openCalendar(action: store.calendar.clickAction) },
+            openSettings: { [weak self] section in self?.openSettings(section) }
+        )
+    }
+
+    private func makeBarView(for screen: ScreenDescriptor) -> NSView {
+        let view = NSHostingView(rootView: BarRootView(screen: screen).modifier(SamBarEnvironment(services: self)))
+        view.sizingOptions = []
+        return view
+    }
+}
