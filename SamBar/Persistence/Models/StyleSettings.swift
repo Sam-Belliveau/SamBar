@@ -117,7 +117,7 @@ extension StyleSettings {
 
     /// The glass settings to draw with; a settings preview may override some.
     func glassOptions(_ override: PillStyleOverride = PillStyleOverride()) -> GlassOptions {
-        GlassOptions(
+        override.glass ?? GlassOptions(
             refraction: override.refraction ?? glassRefraction,
             reach: glassRefractionReach,
             tuning: (override.frost ?? glassFrost).tuning

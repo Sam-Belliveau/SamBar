@@ -7,6 +7,8 @@ struct PillStyleOverride: Sendable {
     var material: PillMaterial?
     var refraction: Double?
     var frost: GlassFrost?
+    /// Every glass setting at once, for the Material Lab.
+    var glass: GlassOptions?
     /// Previews draw their own backdrop, which their glass must sample.
     var samplesWindowContent = false
 }

@@ -3,6 +3,8 @@ import Testing
 
 @Suite("Glass frost")
 struct GlassTuningTests {
+    private let blur = "glassBackground.inputBlurRadius"
+
     @Test("Clear is AppKit's own glass")
     func clear() {
         #expect(GlassFrost.clear.tuning == GlassTuning())
@@ -11,19 +13,27 @@ struct GlassTuningTests {
     @Test("Each step blurs more and tones what shows through more evenly")
     func ordering() {
         let steps = [GlassFrost.light, .medium, .heavy].map(\.tuning)
-        for kind in GlassLayerKind.allCases {
-            let blur = steps.map { $0[kind, "glassBackground.inputBlurRadius"] ?? 0 }
-            let white = steps.map { $0[kind, "glassBackground.inputFaceColorMatrixWhite"] ?? 1 }
-            #expect(blur == blur.sorted() && Set(blur).count == blur.count)
-            #expect(white == white.sorted(by: >))
+        for kind in [GlassLayerKind.base, .clear] {
+            let blurs = steps.map { $0[kind, blur] ?? 0 }
+            let whites = steps.map { $0[kind, "glassBackground.inputFaceColorMatrixWhite"] ?? 1 }
+            #expect(blurs == blurs.sorted() && Set(blurs).count == blurs.count)
+            #expect(whites == whites.sorted(by: >))
         }
+    }
+
+    @Test("Frost leaves the rim over Liquid Glass alone, at full strength", arguments: [
+        GlassFrost.light, .medium, .heavy,
+    ])
+    func rim(frost: GlassFrost) {
+        #expect(frost.tuning.overrides(for: .rim).isEmpty)
+        #expect(frost.tuning.edgeOpacity == 1)
     }
 
     @Test("Clearing every value leaves nothing set")
     func clearing() {
         var tuning = GlassTuning()
-        tuning[.base, "glassBackground.inputBlurRadius"] = 12
-        tuning[.base, "glassBackground.inputBlurRadius"] = nil
+        tuning[.base, blur] = 12
+        tuning[.base, blur] = nil
         #expect(tuning == GlassTuning())
     }
 }

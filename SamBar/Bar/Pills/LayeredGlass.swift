@@ -70,13 +70,17 @@ struct LayeredGlass: NSViewRepresentable {
     private var layers: [Layer] {
         guard Self.hasPrivateSetters else {
             return kind == .clear
-                ? [Layer(style: .clear, variant: nil, kind: .edge, isOverlay: false)]
+                ? [Layer(style: .clear, variant: nil, kind: .clear, isOverlay: false)]
                 : [Layer(style: .regular, variant: nil, kind: .base, isOverlay: false)]
         }
-        let edge = Layer(style: nil, variant: Self.brightEdgeVariant, kind: .edge, isOverlay: kind == .regular)
         switch kind {
-        case .regular: return [Layer(style: nil, variant: nil, kind: .base, isOverlay: false), edge]
-        case .clear: return [edge]
+        case .regular:
+            return [
+                Layer(style: nil, variant: nil, kind: .base, isOverlay: false),
+                Layer(style: nil, variant: Self.brightEdgeVariant, kind: .rim, isOverlay: true),
+            ]
+        case .clear:
+            return [Layer(style: nil, variant: Self.brightEdgeVariant, kind: .clear, isOverlay: false)]
         }
     }
 }

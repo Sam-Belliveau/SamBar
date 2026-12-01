@@ -4,10 +4,9 @@ import SwiftUI
 
 /// Debug-only test bench for the pill glass, opened from Window → Material Lab.
 ///
-/// Shows a real desktop pill over the user's wallpaper in each material at
-/// each frost, in the bar's dark appearance, at bar size and at twice the size,
-/// so they can be compared side by side (and captured, since it is SamBar's own
-/// window).
+/// Shows real desktop pills with candidate glass settings side by side, over
+/// white and over a dark photo, in the bar's dark appearance, so they can be
+/// compared (and captured, since it is SamBar's own window).
 @MainActor
 enum MaterialLab {
     private static var window: NSWindow?
@@ -18,7 +17,7 @@ enum MaterialLab {
             return
         }
         let window = NSWindow(
-            contentRect: CGRect(x: 0, y: 0, width: 1120, height: 860),
+            contentRect: CGRect(x: 0, y: 0, width: 1120, height: 960),
             styleMask: [.titled, .closable, .miniaturizable],
             backing: .buffered,
             defer: false
@@ -37,50 +36,84 @@ struct MaterialLabView: View {
     @Environment(StyleSettings.self) private var style
     @State private var wallpaper: CGImage?
 
+    private struct Candidate: Hashable {
+        let name: String
+        let recipe: FrostRecipe?
+    }
+
+    private struct Column: Hashable {
+        let name: String
+        let material: PillMaterial
+        /// Refraction and reach; nil for the saved ones.
+        let refraction: Double?
+        let reach: Double?
+    }
+
+    private static let candidates = GlassFrost.allCases.map { Candidate(name: $0.title, recipe: $0.recipe) }
+
+    private var columns: [Column] {
+        [
+            Column(name: "Liquid Glass, saved refraction", material: .glass, refraction: nil, reach: nil),
+            Column(name: "Liquid Glass, 300% / 150%", material: .glass, refraction: 3, reach: 1.5),
+            Column(name: "Clear Glass, saved refraction", material: .clearGlass, refraction: nil, reach: nil),
+        ]
+    }
+
     var body: some View {
-        ZStack {
-            if let wallpaper {
-                Image(decorative: wallpaper, scale: 1).resizable().scaledToFill()
-            }
-            VStack(alignment: .leading, spacing: 18) {
-                ForEach(PillMaterial.allCases) { material in
-                    row("\(material.title), bar size", material: material, scale: 1)
-                    row("\(material.title), 2× size", material: material, scale: 2)
-                }
-                ForEach(PillMaterial.allCases) { material in
-                    row("\(material.title) over white, 2× size", material: material, scale: 2)
-                        .padding(.vertical, 28)
-                        .padding(.horizontal, 8)
-                        .background(.white)
+        Grid(alignment: .leading, horizontalSpacing: 0, verticalSpacing: 0) {
+            GridRow {
+                Text("")
+                ForEach(columns, id: \.self) { column in
+                    Text(column.name).font(.caption.bold()).padding(6)
                 }
             }
-            .padding(20)
+            ForEach(Self.candidates, id: \.self) { candidate in
+                GridRow {
+                    Text(candidate.name).font(.caption.bold()).frame(width: 140, alignment: .leading).padding(6)
+                    ForEach(columns, id: \.self) { column in
+                        cell(candidate, column)
+                    }
+                }
+            }
         }
-        .frame(width: 1120, height: 860)
-        .clipped()
+        .frame(width: 1120, height: 960, alignment: .topLeading)
         .environment(\.barActions, BarActions())
         .task { wallpaper = await WallpaperThumbnail.shared.image() }
     }
 
-    private func row(_ title: String, material: PillMaterial, scale: CGFloat) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(title).font(.caption.bold()).foregroundStyle(.white).shadow(radius: 2)
-            HStack(spacing: 14) {
-                ForEach(GlassFrost.allCases) { frost in
-                    SampleDesktopPill()
-                        .environment(
-                            \.pillStyleOverride,
-                            PillStyleOverride(
-                                material: material,
-                                frost: frost,
-                                samplesWindowContent: true
-                            )
-                        )
-                        .environment(\.barMetrics, metrics(scale: scale))
-                        .barColorScheme()
+    /// A pill straddling white and a dark photo, as over a window and a video.
+    private func cell(_ candidate: Candidate, _ column: Column) -> some View {
+        ZStack {
+            HStack(spacing: 0) {
+                Color.white.frame(width: 160)
+                Group {
+                    if let wallpaper {
+                        Image(decorative: wallpaper, scale: 1)
+                            .resizable()
+                            .scaledToFill()
+                            .brightness(-0.3)
+                    } else {
+                        Color(white: 0.15)
+                    }
                 }
+                .frame(width: 160, height: 150)
+                .clipped()
             }
+            SampleDesktopPill()
+                .environment(\.pillStyleOverride, PillStyleOverride(
+                    material: column.material,
+                    glass: GlassOptions(
+                        refraction: column.refraction ?? style.glassRefraction,
+                        reach: column.reach ?? style.glassRefractionReach,
+                        tuning: candidate.recipe?.tuning ?? GlassTuning()
+                    ),
+                    samplesWindowContent: true
+                ))
+                .environment(\.barMetrics, metrics(scale: 1.5))
+                .barColorScheme()
         }
+        .frame(width: 320, height: 150)
+        .clipped()
     }
 
     private func metrics(scale: CGFloat) -> BarMetrics {
