@@ -16,6 +16,8 @@ import QuartzCore
 final class GlassTuner {
     private static let refractionAmount = "glassBackground.inputInnerRefractionAmount"
     private static let refractionHeight = "glassBackground.inputInnerRefractionHeight"
+    private static let blurRadius = "glassBackground.inputBlurRadius"
+    private static let marginKey = "marginWidth"
 
     let kind: GlassLayerKind
     private weak var view: NSView?
@@ -79,8 +81,31 @@ final class GlassTuner {
                 }
             }
         }
+        widenCapture(of: layer, originals: &layerOriginals)
         originals[id] = layerOriginals
         observeResets(of: layer, id: id)
+    }
+
+    /// A backdrop layer captures only what is under it, plus a point or so.
+    /// Blur and refraction near the edge reach past that, into nothing, which
+    /// darkens the rim while the middle shows the true color. So the capture
+    /// reaches as far as the blur and the refraction do.
+    private func widenCapture(of layer: CALayer, originals: inout [String: Double]) {
+        guard let blur = originals[Self.blurRadius],
+              layer.responds(to: NSSelectorFromString("setMarginWidth:")),
+              let current = (layer.value(forKey: Self.marginKey) as? NSNumber)?.doubleValue
+        else { return }
+        let original = originals[Self.marginKey] ?? current
+        originals[Self.marginKey] = original
+        let reachOfBlur = (overrides[Self.blurRadius] ?? blur) * 2
+        let reachOfRefraction = abs(overrides[Self.refractionAmount] ?? scaled(
+            originals[Self.refractionAmount] ?? 0,
+            key: Self.refractionAmount
+        ))
+        let target = max(original, (max(reachOfBlur, reachOfRefraction)).rounded(.up))
+        if current != target {
+            layer.setValue(target, forKey: Self.marginKey)
+        }
     }
 
     private func scaled(_ value: Double, key: String) -> Double {

@@ -18,7 +18,7 @@ enum MaterialLab {
             return
         }
         let window = NSWindow(
-            contentRect: CGRect(x: 0, y: 0, width: 1120, height: 520),
+            contentRect: CGRect(x: 0, y: 0, width: 1120, height: 860),
             styleMask: [.titled, .closable, .miniaturizable],
             backing: .buffered,
             defer: false
@@ -47,10 +47,16 @@ struct MaterialLabView: View {
                     row("\(material.title), bar size", material: material, scale: 1)
                     row("\(material.title), 2× size", material: material, scale: 2)
                 }
+                ForEach(PillMaterial.allCases) { material in
+                    row("\(material.title) over white, 2× size", material: material, scale: 2)
+                        .padding(.vertical, 28)
+                        .padding(.horizontal, 8)
+                        .background(.white)
+                }
             }
             .padding(20)
         }
-        .frame(width: 1120, height: 520)
+        .frame(width: 1120, height: 860)
         .clipped()
         .environment(\.barActions, BarActions())
         .task { wallpaper = await WallpaperThumbnail.shared.image() }
