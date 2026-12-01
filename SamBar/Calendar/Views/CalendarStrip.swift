@@ -1,0 +1,83 @@
+import SwiftUI
+
+/// Upcoming events, right-aligned, showing as many as fit beside the desktops.
+/// Redraws every minute so relative times ("In 12m") stay current.
+struct CalendarStrip: View {
+    @Environment(CalendarModel.self) private var model
+    @Environment(CalendarSettings.self) private var settings
+    @Environment(StyleSettings.self) private var style
+    @Environment(\.barActions) private var actions
+    @State private var availableWidth: CGFloat = 0
+
+    var body: some View {
+        TimelineView(.everyMinute) { context in
+            strip(now: context.date)
+        }
+        .frame(maxWidth: .infinity, alignment: .trailing)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { availableWidth = $0 }
+    }
+
+    private func strip(now: Date) -> some View {
+        let rows = rows(now: now)
+        let metrics = metrics
+        let visible = EventFitter.visibleCount(
+            itemWidths: rows.map { metrics.eventWidth(title: $0.event.title, time: $0.time) },
+            available: availableWidth,
+            spacing: style.pillSpacing,
+            overflowWidth: metrics.countWidth
+        )
+        return HStack(alignment: .bottom, spacing: style.pillSpacing) {
+            if rows.isEmpty {
+                emptyState
+            }
+            ForEach(rows.prefix(visible)) { row in
+                EventPill(event: row.event, timeText: row.time, isImminent: row.isImminent)
+            }
+            if rows.count > visible {
+                MessagePill(text: "+\(rows.count - visible)") { actions.openCalendar() }
+            }
+        }
+    }
+
+    @ViewBuilder private var emptyState: some View {
+        if let problem = model.feed.problems.first {
+            MessagePill(text: problem.message) { actions.openSettings(.calendar) }
+        } else {
+            MessagePill(text: "No Events") { actions.openCalendar() }
+        }
+    }
+
+    private struct Row: Identifiable {
+        let event: CalendarEvent
+        let time: String
+        let isImminent: Bool
+        var id: String { event.id + event.start.description }
+    }
+
+    private func rows(now: Date) -> [Row] {
+        let formatter = EventTimeFormatter(
+            style: settings.timeStyle,
+            relativeWindow: TimeInterval(settings.relativeWindowMinutes * 60),
+            uses24HourClock: settings.uses24HourClock
+        )
+        let window = TimeInterval(settings.highlightMinutes * 60)
+        return model.upcoming(at: now).map { event in
+            Row(
+                event: event,
+                time: formatter.label(for: event, now: now),
+                isImminent: EventTimeFormatter.isImminent(event, now: now, window: window)
+            )
+        }
+    }
+
+    private var metrics: EventPillMetrics {
+        EventPillMetrics(
+            titleFont: settings.titleFont,
+            timeFont: settings.timeFont,
+            maxTitleWidth: settings.maxTitleWidth,
+            padding: style.pillPadding,
+            gap: EventPillLayout.gap,
+            stacksTime: style.stacksInnerPills
+        )
+    }
+}
