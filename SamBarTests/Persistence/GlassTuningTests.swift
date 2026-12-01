@@ -1,32 +1,28 @@
 import Testing
 @testable import SamBar
 
-@Suite("Glass frost")
+@Suite("Glass tone and blur")
 struct GlassTuningTests {
     private let blur = "glassBackground.inputBlurRadius"
 
-    @Test("Clear is AppKit's own glass")
-    func clear() {
-        #expect(GlassFrost.clear.tuning == GlassTuning())
+    @Test("Light glass with AppKit's blur is AppKit's glass")
+    func appKit() {
+        #expect(GlassTone.light.tuning(blur: GlassTone.appKitBlur) == GlassTuning())
     }
 
-    @Test("Each step blurs more and tones what shows through more evenly")
-    func ordering() {
-        let steps = [GlassFrost.light, .medium, .heavy].map(\.tuning)
-        for kind in [GlassLayerKind.base, .clear] {
-            let blurs = steps.map { $0[kind, blur] ?? 0 }
-            let whites = steps.map { $0[kind, "glassBackground.inputFaceColorMatrixWhite"] ?? 1 }
-            #expect(blurs == blurs.sorted() && Set(blurs).count == blurs.count)
-            #expect(whites == whites.sorted(by: >))
-        }
+    @Test("Blur changes only the body's glass", arguments: GlassTone.allCases)
+    func blurs(tone: GlassTone) {
+        let tuning = tone.tuning(blur: 12)
+        #expect(tuning[.base, blur] == 12)
+        #expect(tuning.overrides(for: .rim).isEmpty)
+        #expect(tuning.overrides(for: .clear).isEmpty)
     }
 
-    @Test("Frost leaves the rim over Liquid Glass alone, at full strength", arguments: [
-        GlassFrost.light, .medium, .heavy,
-    ])
-    func rim(frost: GlassFrost) {
-        #expect(frost.tuning.overrides(for: .rim).isEmpty)
-        #expect(frost.tuning.edgeOpacity == 1)
+    @Test("Dark glass brings bright backgrounds down")
+    func dark() {
+        let tuning = GlassTone.dark.tuning(blur: GlassTone.appKitBlur)
+        let white = tuning[.base, "glassBackground.inputFaceColorMatrixWhite"]
+        #expect((white ?? 1) < 0.9)
     }
 
     @Test("Clearing every value leaves nothing set")

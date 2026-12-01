@@ -13,35 +13,26 @@ struct StyleAppearanceGroup: View {
                 selection: $style.placement,
                 options: PillPlacement.allCases,
                 name: \.title
-            ) { StylePreview(placement: $0, material: style.material) }
+            ) { StylePreview(placement: $0) }
             VisualOptionPicker(
-                title: "Material",
+                title: "Glass",
                 systemImage: "circle.lefthalf.filled",
-                selection: $style.material,
-                options: PillMaterial.allCases,
+                selection: $style.glassTone,
+                options: GlassTone.allCases,
                 name: \.title
-            ) { StylePreview(placement: style.placement, material: $0) }
-            VisualOptionPicker(
-                title: "Frost",
-                systemImage: "drop",
-                selection: $style.glassFrost,
-                options: GlassFrost.allCases,
-                name: \.title
-            ) { StylePreview(placement: style.placement, material: style.material, frost: $0) }
+            ) { StylePreview(placement: style.placement, tone: $0) }
+            SettingsSlider(
+                title: "Blur",
+                icon: "drop",
+                value: $style.glassBlur,
+                range: 0...20
+            )
             SettingsSlider(
                 title: "Refraction",
                 icon: "circle.dotted.circle",
                 value: $style.glassRefraction,
-                range: 0...30,
-                step: 0.5,
-                unit: .percent
-            )
-            SettingsSlider(
-                title: "Refraction reach",
-                icon: "arrow.down.right.and.arrow.up.left",
-                value: $style.glassRefractionReach,
-                range: 0...10,
-                step: 0.1,
+                range: 0...2,
+                step: 0.05,
                 unit: .percent
             )
             SettingsSlider(

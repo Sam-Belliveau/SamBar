@@ -4,11 +4,9 @@ import SwiftUI
 /// than the saved one, without touching the saved settings.
 struct PillStyleOverride: Sendable {
     var placement: PillPlacement?
-    var material: PillMaterial?
+    var tone: GlassTone?
+    var blur: Double?
     var refraction: Double?
-    var frost: GlassFrost?
-    /// Every glass setting at once, for the Material Lab.
-    var glass: GlassOptions?
     /// Previews draw their own backdrop, which their glass must sample.
     var samplesWindowContent = false
 }

@@ -15,20 +15,17 @@ final class StyleSettings: SingletonModel {
     // MARK: Appearance
 
     var placementRaw = PillPlacement.notch.rawValue
-    var materialRaw = PillMaterial.clearGlass.rawValue
+    var glassToneRaw = GlassTone.light.rawValue
     /// Strength of the lit edge on the highlighted pills (the active desktop, an
     /// imminent event). 1 is the standard edge, 0 turns it off.
     var edgeHighlight = 1.0
     /// The edge on every other pill, as a fraction of the highlighted one's.
     var inactiveEdge = 0.25
-    /// How strongly glass bends what is behind it, relative to AppKit's own
-    /// amount, which is tuned for much larger surfaces than a bar's pills.
-    var glassRefraction = 6.0
-    /// How far in from the edge the glass bends what is behind it, relative to
-    /// AppKit's own band, which on a pill covers only the outermost points.
-    var glassRefractionReach = 1.5
-    /// How much glass blurs and tones what is behind it.
-    var glassFrostRaw = GlassFrost.medium.rawValue
+    /// Points of blur in the glass; AppKit's is 5.
+    var glassBlur = GlassTone.appKitBlur
+    /// How strongly, and how far in from the edge, glass bends what is behind
+    /// it: 1 is AppKit's own, 0 none.
+    var glassRefraction = 1.0
     /// Corner radius as a fraction of half the pill height: 1 is a full capsule.
     var cornerRoundness = 0.7
 
@@ -110,24 +107,22 @@ extension StyleSettings {
         get { PillPlacement(rawValue: placementRaw) ?? .notch }
         set { placementRaw = newValue.rawValue }
     }
-    var glassFrost: GlassFrost {
-        get { GlassFrost(rawValue: glassFrostRaw) ?? .medium }
-        set { glassFrostRaw = newValue.rawValue }
+    var glassTone: GlassTone {
+        get { GlassTone(rawValue: glassToneRaw) ?? .light }
+        set { glassToneRaw = newValue.rawValue }
     }
 
     /// The glass settings to draw with; a settings preview may override some.
     func glassOptions(_ override: PillStyleOverride = PillStyleOverride()) -> GlassOptions {
-        override.glass ?? GlassOptions(
-            refraction: override.refraction ?? glassRefraction,
-            reach: glassRefractionReach,
-            tuning: (override.frost ?? glassFrost).tuning
+        let refraction = override.refraction ?? glassRefraction
+        return GlassOptions(
+            refraction: refraction,
+            // Stronger refraction also reaches further in; weaker just bends less.
+            reach: max(refraction, 1),
+            tuning: (override.tone ?? glassTone).tuning(blur: override.blur ?? glassBlur)
         )
     }
 
-    var material: PillMaterial {
-        get { PillMaterial(rawValue: materialRaw) ?? .clearGlass }
-        set { materialRaw = newValue.rawValue }
-    }
     var strongWeight: FontWeight {
         get { FontWeight(rawValue: strongWeightRaw) ?? .semibold }
         set { strongWeightRaw = newValue.rawValue }

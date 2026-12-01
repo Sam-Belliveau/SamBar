@@ -4,7 +4,8 @@ import SwiftUI
 
 /// Debug-only test bench for the pill glass, opened from Window → Material Lab.
 ///
-/// Shows real desktop pills with candidate glass settings side by side, over
+/// Shows real desktop pills in each glass tone, at several blurs and
+/// refractions, side by side, over
 /// white and over a dark photo, in the bar's dark appearance, so they can be
 /// compared (and captured, since it is SamBar's own window).
 @MainActor
@@ -37,41 +38,30 @@ struct MaterialLabView: View {
     @State private var wallpaper: CGImage?
 
     private struct Candidate: Hashable {
-        let name: String
-        let recipe: FrostRecipe?
+        let tone: GlassTone
+        let blur: Double
+        var name: String { "\(tone.title), \(Int(blur)) pt blur" }
     }
 
-    private struct Column: Hashable {
-        let name: String
-        let material: PillMaterial
-        /// Refraction and reach; nil for the saved ones.
-        let refraction: Double?
-        let reach: Double?
+    private static let candidates = GlassTone.allCases.flatMap { tone in
+        [0.0, GlassTone.appKitBlur, 12].map { Candidate(tone: tone, blur: $0) }
     }
 
-    private static let candidates = GlassFrost.allCases.map { Candidate(name: $0.title, recipe: $0.recipe) }
-
-    private var columns: [Column] {
-        [
-            Column(name: "Liquid Glass, saved refraction", material: .glass, refraction: nil, reach: nil),
-            Column(name: "Liquid Glass, 300% / 150%", material: .glass, refraction: 3, reach: 1.5),
-            Column(name: "Clear Glass, saved refraction", material: .clearGlass, refraction: nil, reach: nil),
-        ]
-    }
+    private static let refractions = [0.5, 1, 2]
 
     var body: some View {
         Grid(alignment: .leading, horizontalSpacing: 0, verticalSpacing: 0) {
             GridRow {
                 Text("")
-                ForEach(columns, id: \.self) { column in
-                    Text(column.name).font(.caption.bold()).padding(6)
+                ForEach(Self.refractions, id: \.self) { refraction in
+                    Text("Refraction \(Int(refraction * 100))%").font(.caption.bold()).padding(6)
                 }
             }
             ForEach(Self.candidates, id: \.self) { candidate in
                 GridRow {
                     Text(candidate.name).font(.caption.bold()).frame(width: 140, alignment: .leading).padding(6)
-                    ForEach(columns, id: \.self) { column in
-                        cell(candidate, column)
+                    ForEach(Self.refractions, id: \.self) { refraction in
+                        cell(candidate, refraction: refraction)
                     }
                 }
             }
@@ -82,7 +72,7 @@ struct MaterialLabView: View {
     }
 
     /// A pill straddling white and a dark photo, as over a window and a video.
-    private func cell(_ candidate: Candidate, _ column: Column) -> some View {
+    private func cell(_ candidate: Candidate, refraction: Double) -> some View {
         ZStack {
             HStack(spacing: 0) {
                 Color.white.frame(width: 160)
@@ -101,12 +91,9 @@ struct MaterialLabView: View {
             }
             SampleDesktopPill()
                 .environment(\.pillStyleOverride, PillStyleOverride(
-                    material: column.material,
-                    glass: GlassOptions(
-                        refraction: column.refraction ?? style.glassRefraction,
-                        reach: column.reach ?? style.glassRefractionReach,
-                        tuning: candidate.recipe?.tuning ?? GlassTuning()
-                    ),
+                    tone: candidate.tone,
+                    blur: candidate.blur,
+                    refraction: refraction,
                     samplesWindowContent: true
                 ))
                 .environment(\.barMetrics, metrics(scale: 1.5))

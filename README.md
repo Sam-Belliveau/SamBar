@@ -18,9 +18,9 @@ SketchyBar setup.
   sync with macOS's own *Assign To Desktop* table.
 - **Rectangle / Rectangle Pro**: window gaps follow the bar's own spacing, so
   maximised windows stop just above it.
-- **Liquid Glass**: Liquid Glass or Clear Glass pills, with a Frost preset that blurs
-  and evens out what shows through so labels stay readable. Only the
-  active desktop gets a lit edge. Previewed in settings over your own wallpaper.
+- **Liquid Glass**: Apple's own glass by default, made lighter or darker, blurrier
+  and more or less refractive with three settings. Only the active desktop
+  gets a full lit edge. Previewed in settings over your own wallpaper.
 - **Everything is a setting**, stored in SwiftData and (optionally) synced
   through iCloud. Right-click the bar for *Open at Login* and *More Bar Settings…*.
 

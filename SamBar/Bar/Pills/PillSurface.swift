@@ -38,7 +38,7 @@ struct PillSurface: ViewModifier {
             // Anything animating in or out stays inside the pill.
             .clipShape(shape)
             .modifier(PillGlass(
-                kind: (override.material ?? style.material).glassKind,
+                kind: .regular,
                 shape: shape,
                 cornerRadius: metrics.cornerRadius,
                 isNotch: placement == .notch,

@@ -31,77 +31,42 @@ struct GlassTuning: Equatable, Sendable {
     }
 }
 
-/// How much glass blurs and tones what is behind it. AppKit's glass is tuned
-/// for large surfaces over the desktop; on small pills over busy windows it
-/// lets so much detail through that labels get hard to read. Each step blurs
-/// more and evens out the brightness more, while refraction keeps bending what
-/// is behind the glass at its edges.
-enum GlassFrost: String, Codable, CaseIterable, Identifiable, Sendable {
-    /// AppKit's own glass.
-    case clear
+/// The glass's tone: how bright what shows through it is.
+enum GlassTone: String, Codable, CaseIterable, Identifiable, Sendable {
+    /// AppKit's own Liquid Glass.
     case light
-    case medium
-    case heavy
+    /// Glass that darkens what shows through, so white text reads over bright windows.
+    case dark
 
     var id: Self { self }
     var title: String {
         switch self {
-        case .clear: "Clear"
         case .light: "Light"
-        case .medium: "Medium"
-        case .heavy: "Heavy"
+        case .dark: "Dark"
         }
     }
 
-    var recipe: FrostRecipe? {
-        switch self {
-        case .clear: nil
-        case .light: FrostRecipe(blur: 4, saturation: 1.2, white: 0.9, black: 0.2, highlight: 0.7)
-        case .medium: FrostRecipe(blur: 10, saturation: 1.3, white: 0.8, black: 0.15, highlight: 0.8)
-        case .heavy: FrostRecipe(blur: 20, saturation: 1.4, white: 0.7, black: 0.1, highlight: 0.9)
-        }
-    }
-
-    var tuning: GlassTuning { recipe?.tuning ?? GlassTuning() }
-}
-
-/// What a frost does to the glass's `glassBackground` filter.
-///
-/// It frosts the glass's face but leaves its rim alone, since the rim is what
-/// gives glass its shape: the regular glass keeps AppKit's lighter blur near
-/// the edge, where the refraction shows, and the bright rim laid over it is
-/// left untouched and shown at full strength.
-struct FrostRecipe: Hashable, Sendable {
-    /// Points of blur.
-    var blur: Double
-    /// Colour saturation of what shows through; above 1 keeps colours lively under blur.
-    var saturation: Double
-    /// The tone range what shows through is mapped into: bright areas come
-    /// down to `white`, dark ones up to `black`, so text has an even ground.
-    var white: Double
-    var black: Double
-    /// Strength of the light caught along the rim; AppKit's is 0.5.
-    var highlight: Double
+    /// AppKit's blur, in points, for regular glass.
+    static let appKitBlur = 5.0
 
     private static let filter = "glassBackground"
 
-    var tuning: GlassTuning {
+    /// The glass body's settings for this tone and `blur` points of blur.
+    /// Light with AppKit's blur is AppKit's glass unchanged. Only the body's
+    /// glass changes: its bright rim and the header glass keep AppKit's look.
+    func tuning(blur: Double) -> GlassTuning {
         var tuning = GlassTuning()
-        for kind in [GlassLayerKind.base, .clear] {
-            func set(_ input: String, _ value: Double) {
-                tuning[kind, "\(Self.filter).\(input)"] = value
-            }
-            set("inputBlurRadius", blur)
-            // The clear variant doesn't blur at all unless its blur is turned up.
-            if kind == .clear {
-                for stop in 0...3 { set("inputBlurOpacity\(stop)", 1) }
-            }
-            set("inputFaceColorMatrixSaturation", saturation)
-            set("inputFaceColorMatrixWhite", white)
-            set("inputFaceColorMatrixBlack", black)
-            set("inputKeyFillHighlightAmount", highlight)
+        func set(_ input: String, _ value: Double) {
+            tuning[.base, "\(Self.filter).\(input)"] = value
         }
-        tuning.edgeOpacity = 1
+        if blur != Self.appKitBlur {
+            set("inputBlurRadius", blur)
+        }
+        if self == .dark {
+            // Bright areas behind come down to `White`, dark ones up to `Black`.
+            set("inputFaceColorMatrixWhite", 0.7)
+            set("inputFaceColorMatrixBlack", 0.1)
+        }
         return tuning
     }
 }
