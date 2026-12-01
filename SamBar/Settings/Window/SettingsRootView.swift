@@ -20,6 +20,8 @@ struct SettingsRootView: View {
         } detail: {
             detail(navigation.selection ?? .application)
                 .formStyle(.grouped)
+                // A fresh view per page, so collapsed groups reset when you come back.
+                .id(navigation.selection)
                 .navigationTitle((navigation.selection ?? .application).title)
         }
         .frame(minWidth: 720, minHeight: 480)
@@ -34,7 +36,6 @@ struct SettingsRootView: View {
         case .desktops: DesktopsSettingsView()
         case .calendar: CalendarSettingsView()
         case .style: StyleSettingsView()
-        case .assignments: AssignmentsSettingsView()
         }
     }
 }

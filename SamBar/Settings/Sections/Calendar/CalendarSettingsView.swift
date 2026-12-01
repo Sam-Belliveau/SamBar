@@ -1,78 +1,90 @@
 import SwiftUI
 
-/// Event sources, which calendars show, and how events are written.
+/// Where events come from and how their times read. How they look is in Style.
 struct CalendarSettingsView: View {
     @Environment(CalendarSettings.self) private var settings
 
     var body: some View {
         @Bindable var settings = settings
         Form {
-            Section {
-                Toggle("Show upcoming events", isOn: $settings.isEnabled)
+            SettingsGroup("Events", systemImage: "calendar") {
+                Toggle(isOn: $settings.isEnabled) {
+                    Label("Show upcoming events", systemImage: "eye")
+                }
             }
             CalendarSourcesSection()
             CalendarListSection()
-            Section("Text") {
-                FontFamilyPicker(title: "Font", family: $settings.fontFamily)
-                SettingsSlider(title: "Font size", value: $settings.fontSize, range: 9...24)
-                SettingsSlider(title: "Title length", value: $settings.maxTitleWidth, range: 40...400)
-                Picker("Scroll long titles", selection: $settings.marqueeMode) {
-                    ForEach(MarqueeMode.allCases) { Text($0.title).tag($0) }
-                }
+            CalendarFormatGroup()
+            CalendarAdvancedGroup()
+        }
+    }
+}
+
+/// How times are written and what a click opens.
+private struct CalendarFormatGroup: View {
+    @Environment(CalendarSettings.self) private var settings
+
+    var body: some View {
+        @Bindable var settings = settings
+        SettingsGroup("Format", systemImage: "clock") {
+            Picker(selection: $settings.timeStyle) {
+                ForEach(EventTimeStyle.allCases) { Text($0.title).tag($0) }
+            } label: {
+                Label("Time", systemImage: "hourglass")
             }
-            Section("Date Formatting") {
-                Picker("Time", selection: $settings.timeStyle) {
-                    ForEach(EventTimeStyle.allCases) { Text($0.title).tag($0) }
-                }
-                Toggle("24-hour clock", isOn: $settings.uses24HourClock)
-                Picker("Clicking an event opens", selection: $settings.clickAction) {
-                    ForEach(CalendarClickAction.allCases) { Text($0.title).tag($0) }
-                }
+            Toggle(isOn: $settings.uses24HourClock) {
+                Label("24-hour clock", systemImage: "24.circle")
             }
-            Section {
-                DisclosureGroup("Advanced") { CalendarAdvancedSettings() }
+            Picker(selection: $settings.clickAction) {
+                ForEach(CalendarClickAction.allCases) { Text($0.title).tag($0) }
+            } label: {
+                Label("Clicking an event opens", systemImage: "cursorarrow.click")
             }
         }
     }
 }
 
-/// Rarely changed knobs, grouped so the main page stays short.
-private struct CalendarAdvancedSettings: View {
+/// Rarely changed knobs, collapsed by default.
+private struct CalendarAdvancedGroup: View {
     @Environment(CalendarSettings.self) private var settings
 
     var body: some View {
         @Bindable var settings = settings
-        Stepper("Show at most \(settings.maxEvents) events", value: $settings.maxEvents, in: 1...30)
-        Stepper("Look ahead \(settings.lookaheadDays) days", value: $settings.lookaheadDays, in: 1...60)
-        Toggle("Include all-day events", isOn: $settings.includesAllDayEvents)
-        Stepper(
-            "Relative times within \(settings.relativeWindowMinutes) min",
-            value: $settings.relativeWindowMinutes,
-            in: 0...720,
-            step: 15
-        )
-        Stepper(
-            "Highlight events within \(settings.highlightMinutes) min",
-            value: $settings.highlightMinutes,
-            in: 0...720,
-            step: 15
-        )
-        Picker("Title weight", selection: $settings.titleWeight) {
-            ForEach(FontWeight.allCases) { Text($0.title).tag($0) }
-        }
-        Picker("Time weight", selection: $settings.timeWeight) {
-            ForEach(FontWeight.allCases) { Text($0.title).tag($0) }
-        }
-        SettingsSlider(title: "Scroll speed", value: $settings.marqueeSpeed, range: 10...120, unit: "pt/s")
-        SettingsSlider(
-            title: "Pause between scrolls",
-            value: $settings.marqueePause,
-            range: 0...10,
-            step: 0.5,
-            unit: "s"
-        )
-        SettingsSlider(title: "Refresh every", value: $settings.refreshMinutes, range: 0.5...15, step: 0.5, unit: "min")
-        TextField("Google OAuth client ID", text: $settings.googleClientID, prompt: Text("…apps.googleusercontent.com"))
+        SettingsGroup("Advanced", systemImage: "slider.horizontal.3", startsExpanded: false) {
+            Stepper(value: $settings.maxEvents, in: 1...30) {
+                Label("Show at most \(settings.maxEvents) events", systemImage: "number")
+            }
+            Stepper(value: $settings.lookaheadDays, in: 1...60) {
+                Label("Look ahead \(settings.lookaheadDays) days", systemImage: "calendar.badge.clock")
+            }
+            Toggle(isOn: $settings.includesAllDayEvents) {
+                Label("Include all-day events", systemImage: "sun.max")
+            }
+            Stepper(value: $settings.relativeWindowMinutes, in: 0...720, step: 15) {
+                Label("Count down within \(settings.relativeWindowMinutes) min", systemImage: "timer")
+            }
+            Stepper(value: $settings.highlightMinutes, in: 0...720, step: 15) {
+                Label("Outline events within \(settings.highlightMinutes) min", systemImage: "capsule")
+            }
+            SettingsSlider(
+                title: "Refresh every",
+                icon: "arrow.clockwise",
+                value: $settings.refreshMinutes.asSeconds,
+                range: 30...900,
+                step: 30,
+                unit: .seconds
+            )
+            TextField(text: $settings.googleClientID, prompt: Text("…apps.googleusercontent.com")) {
+                Label("Google OAuth client ID", systemImage: "key")
+            }
             .font(.body.monospaced())
+        }
+    }
+}
+
+private extension Binding where Value == Double {
+    /// Shows a value stored in minutes as seconds.
+    var asSeconds: Binding<Double> {
+        Binding<Double>(get: { wrappedValue * 60 }, set: { wrappedValue = $0 / 60 })
     }
 }

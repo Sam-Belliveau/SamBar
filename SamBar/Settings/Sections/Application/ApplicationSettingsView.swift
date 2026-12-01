@@ -1,71 +1,70 @@
 import AppKit
 import SwiftUI
 
-/// Login item, permissions, sync, and window-manager integration.
+/// Login item, permissions, integrations and sync.
 struct ApplicationSettingsView: View {
     @Environment(LoginItem.self) private var loginItem
     @Environment(PermissionsModel.self) private var permissions
     @Environment(GeneralSettings.self) private var general
-    @State private var syncsWithICloud = ICloudPreference.isEnabled && ICloudPreference.isAvailable
 
     var body: some View {
         @Bindable var general = general
         Form {
-            Section {
-                Toggle("Open at Login", isOn: Binding(get: { loginItem.isEnabled }, set: loginItem.setEnabled))
+            SettingsGroup("General", systemImage: "gearshape") {
+                Toggle(isOn: Binding(get: { loginItem.isEnabled }, set: loginItem.setEnabled)) {
+                    Label("Open at Login", systemImage: "power")
+                }
             }
-            Section("Permissions") {
+            SettingsGroup("Permissions", systemImage: "lock.shield") {
                 PermissionRow(
                     title: "Accessibility",
+                    systemImage: "accessibility",
                     explanation: "Switch desktops and focus windows when you click the bar.",
                     isGranted: permissions.hasAccessibility,
                     grant: AccessibilityPermission.openSystemSettings
                 )
                 PermissionRow(
                     title: "Calendars",
+                    systemImage: "calendar",
                     explanation: "Show upcoming events from the calendars set up on this Mac.",
                     isGranted: permissions.hasCalendarAccess,
                     grant: { Task { await permissions.requestCalendarAccess() } }
                 )
             }
-            Section {
-                Toggle("Match window gaps to the bar", isOn: $general.managesRectangleGaps)
-            } header: {
-                Text("Rectangle")
-            } footer: {
-                Text(
-                    "Rectangle and Rectangle Pro keep windows as far from the screen edges as the pills, as far "
-                        + "apart as the pills, and above the bar. Set the spacing under Style → Padding."
-                )
-            }
-            iCloudSection
-            Section {
-                DisclosureGroup("Advanced") {
-                    SettingsSlider(
-                        title: "Window scan interval",
-                        value: $general.windowScanInterval,
-                        range: 0.25...5,
-                        step: 0.25,
-                        unit: "s"
-                    )
+            SettingsGroup(
+                "Window Manager",
+                systemImage: "rectangle.split.2x1",
+                footer: "Rectangle and Rectangle Pro keep windows clear of the bar, using the bar's spacing "
+                    + "for the gaps around and between windows. Rectangle restarts when they change."
+            ) {
+                Toggle(isOn: $general.managesRectangleGaps) {
+                    Label("Match Rectangle's gaps to the bar", systemImage: "rectangle.inset.filled")
                 }
             }
+            ICloudSyncGroup()
         }
     }
+}
 
-    private var iCloudSection: some View {
-        Section {
-            Toggle("Sync settings with iCloud", isOn: $syncsWithICloud)
-                .disabled(!ICloudPreference.isAvailable)
-                .onChange(of: syncsWithICloud) { ICloudPreference.isEnabled = syncsWithICloud }
-            if syncsWithICloud != ModelContainerFactory.canSyncWithICloud && ICloudPreference.isAvailable {
-                Button("Relaunch to Apply") { Relauncher.relaunch() }
+/// iCloud sync, which needs a relaunch to switch stores.
+private struct ICloudSyncGroup: View {
+    @State private var syncsWithICloud = ICloudPreference.isEnabled && ICloudPreference.isAvailable
+
+    var body: some View {
+        SettingsGroup(
+            "Sync",
+            systemImage: "icloud",
+            footer: ICloudPreference.isAvailable
+                ? nil
+                : "This build isn't provisioned for iCloud, so settings stay on this Mac."
+        ) {
+            Toggle(isOn: $syncsWithICloud) {
+                Label("Sync settings with iCloud", systemImage: "arrow.triangle.2.circlepath.icloud")
             }
-        } header: {
-            Text("Sync")
-        } footer: {
-            if !ICloudPreference.isAvailable {
-                Text("This build isn't provisioned for iCloud, so settings stay on this Mac.")
+            .disabled(!ICloudPreference.isAvailable)
+            .onChange(of: syncsWithICloud) { ICloudPreference.isEnabled = syncsWithICloud }
+            if ICloudPreference.isAvailable && syncsWithICloud != ModelContainerFactory.canSyncWithICloud {
+                Button("Relaunch to Apply") { Relauncher.relaunch() }
             }
         }
     }

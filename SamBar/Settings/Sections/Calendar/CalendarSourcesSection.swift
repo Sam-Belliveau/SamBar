@@ -8,17 +8,17 @@ struct CalendarSourcesSection: View {
 
     var body: some View {
         @Bindable var settings = settings
-        Section {
-            Toggle("Calendars on this Mac", isOn: $settings.usesSystemCalendars)
+        SettingsGroup("Sources", systemImage: "tray.2", footer: footer) {
+            Toggle(isOn: $settings.usesSystemCalendars) {
+                Label("Calendars on this Mac", systemImage: "laptopcomputer")
+            }
             if settings.usesSystemCalendars && !permissions.hasCalendarAccess {
                 Button("Allow Calendar Access…") { Task { await permissions.requestCalendarAccess() } }
             }
-            Toggle("Google Calendar", isOn: $settings.usesGoogleCalendar)
+            Toggle(isOn: $settings.usesGoogleCalendar) {
+                Label("Google Calendar", systemImage: "globe")
+            }
             if settings.usesGoogleCalendar { googleAccountRow }
-        } header: {
-            Text("Sources")
-        } footer: {
-            Text(footer)
         }
     }
 

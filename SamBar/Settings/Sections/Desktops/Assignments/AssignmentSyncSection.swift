@@ -8,9 +8,16 @@ struct AssignmentSyncSection: View {
 
     var body: some View {
         @Bindable var general = general
-        Section {
-            Picker("Update macOS assignments", selection: $general.assignmentSyncMode) {
+        SettingsGroup(
+            "Desktop Assignments",
+            systemImage: "square.grid.3x1.below.line.grid.1x2",
+            footer: "Drag apps between desktops below. Applying restarts the Dock, which is how macOS "
+                + "reloads assignments."
+        ) {
+            Picker(selection: $general.assignmentSyncMode) {
                 ForEach(AssignmentSyncMode.allCases) { Text($0.title).tag($0) }
+            } label: {
+                Label("Update macOS", systemImage: "arrow.triangle.2.circlepath")
             }
             LabeledContent {
                 HStack {
@@ -24,13 +31,9 @@ struct AssignmentSyncSection: View {
                         .disabled(coordinator.status == .inSync || coordinator.status == .applying)
                 }
             } label: {
-                Text(statusText)
+                Label(statusText, systemImage: statusImage)
                 if let importMessage { Text(importMessage) }
             }
-        } header: {
-            Text("macOS Sync")
-        } footer: {
-            Text("Drag apps between desktops. Applying restarts the Dock, which is how macOS reloads assignments.")
         }
     }
 
@@ -41,5 +44,9 @@ struct AssignmentSyncSection: View {
         case let .pending(changes): "\(changes) app\(changes == 1 ? "" : "s") to update in macOS"
         case .applying: "Applying…"
         }
+    }
+
+    private var statusImage: String {
+        coordinator.status == .inSync ? "checkmark.circle" : "exclamationmark.circle"
     }
 }

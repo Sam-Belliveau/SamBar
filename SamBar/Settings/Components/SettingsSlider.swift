@@ -1,35 +1,52 @@
 import SwiftUI
 
-/// A labelled slider that shows its value, for every numeric setting.
-struct SettingsSlider: View {
-    let title: String
-    @Binding var value: Double
-    let range: ClosedRange<Double>
-    var step = 1.0
-    var unit = "pt"
+/// How a slider's value is written next to it.
+enum SliderUnit {
+    case points
+    case percent
+    case seconds
+    case pointsPerSecond
 
-    var body: some View {
-        LabeledContent(title) {
-            HStack {
-                Slider(value: $value, in: range, step: step)
-                Text(formatted)
-                    .monospacedDigit()
-                    .foregroundStyle(.secondary)
-                    .frame(width: 64, alignment: .trailing)
-            }
+    func format(_ value: Double) -> String {
+        switch self {
+        case .points: "\(Int(value.rounded())) pt"
+        case .percent: "\(Int((value * 100).rounded()))%"
+        case .seconds: value.formatted(.number.precision(.fractionLength(2))) + " s"
+        case .pointsPerSecond: "\(Int(value.rounded())) pt/s"
         }
-    }
-
-    private var formatted: String {
-        let number = step < 1 ? value.formatted(.number.precision(.fractionLength(1...2))) : String(Int(value))
-        return unit.isEmpty ? number : "\(number) \(unit)"
     }
 }
 
-extension Binding where Value == Double {
-    /// Shows a 0…1 fraction as 0…100 on a slider.
-    var asPercent: Binding<Double> {
-        Binding<Double>(get: { wrappedValue * 100 }, set: { wrappedValue = $0 / 100 })
+/// A labelled, continuous slider that shows its value. Values snap to `step`
+/// through the binding, so the track has no tick marks.
+struct SettingsSlider: View {
+    let title: String
+    let icon: SettingIcon
+    @Binding var value: Double
+    let range: ClosedRange<Double>
+    var step = 1.0
+    var unit = SliderUnit.points
+
+    var body: some View {
+        LabeledContent {
+            HStack(spacing: 12) {
+                Slider(value: snapped, in: range)
+                Text(unit.format(value))
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+                    .frame(width: 56, alignment: .trailing)
+            }
+            .frame(maxWidth: 300)
+        } label: {
+            Label(title, icon: icon)
+        }
+    }
+
+    private var snapped: Binding<Double> {
+        Binding(
+            get: { value },
+            set: { value = (($0 / step).rounded() * step).clamped(to: range) }
+        )
     }
 }
 

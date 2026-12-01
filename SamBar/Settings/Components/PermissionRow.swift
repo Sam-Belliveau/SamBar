@@ -3,6 +3,7 @@ import SwiftUI
 /// A permission with its status and a button to grant it.
 struct PermissionRow: View {
     let title: String
+    let systemImage: String
     let explanation: String
     let isGranted: Bool
     let grant: @MainActor () -> Void
@@ -16,7 +17,7 @@ struct PermissionRow: View {
                 Button("Grant…", action: grant)
             }
         } label: {
-            Text(title)
+            Label(title, systemImage: systemImage)
             Text(explanation)
         }
     }

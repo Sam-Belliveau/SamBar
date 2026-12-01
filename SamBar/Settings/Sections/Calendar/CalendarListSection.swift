@@ -8,7 +8,7 @@ struct CalendarListSection: View {
     var body: some View {
         let calendars = model.feed.calendars
         if !calendars.isEmpty {
-            Section("Calendars") {
+            SettingsGroup("Calendars", systemImage: "list.bullet") {
                 ForEach(groupedAccounts(calendars), id: \.self) { account in
                     DisclosureGroup(account) {
                         ForEach(calendars.filter { $0.account == account }) { calendar in

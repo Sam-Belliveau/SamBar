@@ -6,7 +6,6 @@ enum SettingsSection: String, CaseIterable, Identifiable, Hashable, Sendable {
     case desktops
     case calendar
     case style
-    case assignments
 
     var id: Self { self }
 
@@ -16,7 +15,6 @@ enum SettingsSection: String, CaseIterable, Identifiable, Hashable, Sendable {
         case .desktops: "Desktops"
         case .calendar: "Calendar"
         case .style: "Style"
-        case .assignments: "Desktop Assignments"
         }
     }
 
@@ -26,7 +24,6 @@ enum SettingsSection: String, CaseIterable, Identifiable, Hashable, Sendable {
         case .desktops: "display"
         case .calendar: "calendar"
         case .style: "paintbrush"
-        case .assignments: "square.grid.3x1.below.line.grid.1x2"
         }
     }
 
@@ -37,7 +34,6 @@ enum SettingsSection: String, CaseIterable, Identifiable, Hashable, Sendable {
         case .desktops: .blue
         case .calendar: .red
         case .style: .purple
-        case .assignments: .orange
         }
     }
 }
