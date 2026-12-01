@@ -11,9 +11,6 @@ struct StyleAdvancedGroup: View {
             Toggle(isOn: $style.stacksInnerPills) {
                 Label("Stack labels and times in inner pills", icon: .glyph(.innerPills))
             }
-            if style.stacksInnerPills {
-                SettingsColorRow(title: "Inner pill fill", icon: "capsule.fill", hex: $style.innerTintHex)
-            }
             SettingsColorRow(title: "Visiting badge", icon: "circle.fill", hex: $style.badgeHex)
             SettingsSlider(
                 title: "Animation",

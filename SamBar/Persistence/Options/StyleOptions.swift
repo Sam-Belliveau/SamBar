@@ -14,20 +14,25 @@ enum PillPlacement: String, Codable, CaseIterable, Identifiable, Sendable {
     }
 }
 
-/// The surface each pill is drawn with. The bar is a functional layer above
-/// content, which Apple's guidelines reserve Liquid Glass for.
+/// What pill bodies are made of. Headers (a desktop's label, an event's time)
+/// use the other glass, so they always stand apart from the body.
 enum PillMaterial: String, Codable, CaseIterable, Identifiable, Sendable {
     case glass
     /// Highly translucent glass, for busy wallpapers; dimmed for legibility.
     case clearGlass
-    case solid
 
     var id: Self { self }
     var title: String {
         switch self {
         case .glass: "Liquid Glass"
         case .clearGlass: "Clear Glass"
-        case .solid: "Solid"
+        }
+    }
+
+    var glassKind: LayeredGlass.Kind {
+        switch self {
+        case .glass: .regular
+        case .clearGlass: .clear
         }
     }
 }

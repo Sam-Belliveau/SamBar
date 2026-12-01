@@ -63,7 +63,7 @@ final class GlassRefraction {
             return read
         }()
         set(base.amount * factor, Self.amountKey, on: layer, current: filter)
-        set(base.height * min(max(factor, 1), 1.6), Self.heightKey, on: layer, current: filter)
+        set(base.height * min(max(factor.squareRoot(), 1), 2), Self.heightKey, on: layer, current: filter)
         observeResets(of: layer, id: id)
     }
 

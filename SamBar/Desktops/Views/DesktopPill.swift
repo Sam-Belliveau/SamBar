@@ -44,7 +44,7 @@ struct DesktopPill: View {
         let isActive = desktop.isActive
         if style.stacksInnerPills {
             HStack(spacing: metrics.horizontalPadding) {
-                labelText.innerPill(highlighted: isActive)
+                labelText.innerPill()
                 if !desktop.apps.isEmpty {
                     HStack(spacing: metrics.horizontalPadding) { icons }.pillBand()
                 }

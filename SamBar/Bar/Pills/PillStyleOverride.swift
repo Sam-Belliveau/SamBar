@@ -1,10 +1,11 @@
 import SwiftUI
 
-/// Lets a settings preview draw real pills with a placement or material other
+/// Lets a settings preview draw real pills with a placement or refraction other
 /// than the saved one, without touching the saved settings.
 struct PillStyleOverride: Sendable {
     var placement: PillPlacement?
     var material: PillMaterial?
+    var refraction: Double?
     /// Previews draw their own backdrop, which their glass must sample.
     var samplesWindowContent = false
 }

@@ -15,19 +15,13 @@ final class StyleSettings: SingletonModel {
     // MARK: Appearance
 
     var placementRaw = PillPlacement.notch.rawValue
-    var materialRaw = PillMaterial.glass.rawValue
-    /// A color layer under the glass (over a blur material), whose opacity sets
-    /// how much it dims or colors what shows through. Apple suggests about 35%
-    /// black to darken glass over bright content.
-    @Attribute(originalName: "tintHex") var dimmingHex = "#00000000"
-    /// Fill laid on the glass of the active desktop and of imminent events.
-    var activeFillHex = "#FFFFFF14"
-    /// Strength of the lit edge and glow on every pill; highlighted pills get
-    /// more. 1 is the standard sheen, 0 turns it off.
+    var materialRaw = PillMaterial.clearGlass.rawValue
+    /// Strength of the lit edge on the highlighted pills (the active desktop, an
+    /// imminent event). 1 is the standard edge, 0 turns it off.
     var edgeHighlight = 1.0
     /// How strongly glass bends what is behind it, relative to AppKit's own
     /// amount, which is tuned for much larger surfaces than a bar's pills.
-    var glassRefraction = 2.5
+    var glassRefraction = 6.0
     /// Corner radius as a fraction of half the pill height: 1 is a full capsule.
     var cornerRoundness = 0.7
 
@@ -77,7 +71,6 @@ final class StyleSettings: SingletonModel {
 
     /// Draw the desktop label and event time as their own pill inside the outer one.
     var stacksInnerPills = true
-    var innerTintHex = "#0000001A"
     var badgeHex = "#FF453AFF"
     var animationDuration = 0.3
 
@@ -111,7 +104,7 @@ extension StyleSettings {
         set { placementRaw = newValue.rawValue }
     }
     var material: PillMaterial {
-        get { PillMaterial(rawValue: materialRaw) ?? .glass }
+        get { PillMaterial(rawValue: materialRaw) ?? .clearGlass }
         set { materialRaw = newValue.rawValue }
     }
     var strongWeight: FontWeight {

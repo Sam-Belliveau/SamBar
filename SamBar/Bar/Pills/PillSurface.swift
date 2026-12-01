@@ -11,8 +11,8 @@ struct PillEdges: OptionSet, Sendable {
     static let both: Self = [.leading, .trailing]
 }
 
-/// Draws content as a pill: side padding and height from `BarMetrics`, material
-/// and sheen from `StyleSettings`. Every island in the bar goes through here.
+/// Draws content as a pill: side padding and height from `BarMetrics`, clear
+/// the chosen glass from `PillGlass`. Every island in the bar goes through here.
 ///
 /// Children of a pill are full pill height: inner pills fill it, and everything
 /// else is wrapped in `pillBand()`, which places it in the content band. That
@@ -37,20 +37,20 @@ struct PillSurface: ViewModifier {
             .frame(height: metrics.pillHeight)
             // Anything animating in or out stays inside the pill.
             .clipShape(shape)
-            // The active fill lies on the glass, beneath the content.
-            .background(isHighlighted ? HexColor.color(style.activeFillHex) : .clear, in: shape)
-            .modifier(PillMaterialFill(
-                material: override.material ?? style.material,
-                dimmingHex: style.dimmingHex,
+            .modifier(PillGlass(
+                kind: (override.material ?? style.material).glassKind,
                 shape: shape,
                 cornerRadius: metrics.cornerRadius,
                 isNotch: placement == .notch,
                 samplesWindowContent: override.samplesWindowContent,
-                refraction: style.glassRefraction
+                refraction: override.refraction ?? style.glassRefraction
             ))
-            // Above the glass, so the lit edge isn't softened by the glass's own edge.
+            // Only the highlighted pill has a lit edge; Increase Contrast outlines
+            // every pill, more faintly, so each one's bounds are clear.
             .overlay {
-                PillSheen(shape: shape, isNotch: placement == .notch, strength: sheenStrength)
+                if isHighlighted || contrast == .increased {
+                    PillSheen(shape: shape, isNotch: placement == .notch, strength: sheenStrength)
+                }
             }
             // A pressed pill dims slightly: custom buttons need a press state.
             .brightness(isPressed ? -0.08 : 0)
@@ -60,21 +60,29 @@ struct PillSurface: ViewModifier {
             .contentShape(shape)
     }
 
-    /// Highlighted pills are lit more strongly; Increase Contrast lights every edge more.
     private var sheenStrength: Double {
-        style.edgeHighlight * (isHighlighted ? 1.8 : 1) * (contrast == .increased ? 1.5 : 1)
+        style.edgeHighlight * (isHighlighted ? 1 : 0.6) * (contrast == .increased ? 1.5 : 1)
     }
 }
 
 /// A pill stacked inside another one — a desktop's label or an event's time.
-/// It gets a light fill instead of a second layer of glass, which would blur
-/// the glass beneath it.
+/// It is made of the other glass than the body, so the two always contrast:
+/// a dark, clear header on a frosted body, or a light, frosted one on a clear
+/// body.
 struct InnerPillSurface: ViewModifier {
-    let isHighlighted: Bool
+    /// Lifts a frosted header above the dimmed clear body around it.
+    private static let wash = 0.16
 
     @Environment(StyleSettings.self) private var style
     @Environment(\.barMetrics) private var metrics
     @Environment(\.pillStyleOverride) private var override
+
+    private var kind: LayeredGlass.Kind {
+        switch override.material ?? style.material {
+        case .glass: .clear
+        case .clearGlass: .regular
+        }
+    }
 
     func body(content: Content) -> some View {
         let placement = override.placement ?? style.placement
@@ -82,15 +90,15 @@ struct InnerPillSurface: ViewModifier {
         content
             .padding(.horizontal, metrics.horizontalPadding)
             .pillBand()
-            .background(HexColor.color(style.innerTintHex), in: shape)
-            // A fainter edge than the outer pill's, so the inner pill reads as set into it.
-            .overlay {
-                PillSheen(
-                    shape: shape,
-                    isNotch: placement == .notch,
-                    strength: style.edgeHighlight * (isHighlighted ? 1.2 : 0.6)
-                )
-            }
+            .background(.white.opacity(kind == .regular ? Self.wash : 0), in: shape)
+            .modifier(PillGlass(
+                kind: kind,
+                shape: shape,
+                cornerRadius: metrics.cornerRadius,
+                isNotch: placement == .notch,
+                samplesWindowContent: override.samplesWindowContent,
+                refraction: override.refraction ?? style.glassRefraction
+            ))
     }
 }
 
@@ -113,8 +121,8 @@ extension View {
         modifier(PillSurface(isHighlighted: highlighted, paddedEdges: edges))
     }
 
-    func innerPill(highlighted: Bool = false) -> some View {
-        modifier(InnerPillSurface(isHighlighted: highlighted))
+    func innerPill() -> some View {
+        modifier(InnerPillSurface())
     }
 
     /// Places non-pill content (text, icons) in the pill's content band.

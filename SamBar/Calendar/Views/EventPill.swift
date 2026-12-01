@@ -31,7 +31,7 @@ struct EventPill: View {
         if style.stacksInnerPills {
             HStack(spacing: gap) {
                 title.pillBand()
-                time.innerPill(highlighted: isImminent)
+                time.innerPill()
             }
             .pill(highlighted: isImminent, padded: .leading)
         } else {

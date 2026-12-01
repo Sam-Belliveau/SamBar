@@ -2,11 +2,12 @@
 import AppKit
 import SwiftUI
 
-/// Debug-only test bench for pill materials, opened from the bar's menu.
+/// Debug-only test bench for the pill glass, opened from the bar's menu.
 ///
-/// Shows every material on a real desktop pill over the user's wallpaper, in
-/// the bar's dark appearance, at bar size and at twice the size, so materials can be
-/// compared side by side (and captured, since it is SamBar's own window).
+/// Shows a real desktop pill over the user's wallpaper in each material at
+/// several refraction strengths, in the bar's dark appearance, at bar size and at twice the size,
+/// so they can be compared side by side (and captured, since it is SamBar's own
+/// window).
 @MainActor
 enum MaterialLab {
     private static var window: NSWindow?
@@ -17,7 +18,7 @@ enum MaterialLab {
             return
         }
         let window = NSWindow(
-            contentRect: CGRect(x: 0, y: 0, width: 1120, height: 320),
+            contentRect: CGRect(x: 0, y: 0, width: 1120, height: 520),
             styleMask: [.titled, .closable, .miniaturizable],
             backing: .buffered,
             defer: false
@@ -42,26 +43,32 @@ struct MaterialLabView: View {
                 Image(decorative: wallpaper, scale: 1).resizable().scaledToFill()
             }
             VStack(alignment: .leading, spacing: 18) {
-                row("Bar size", scale: 1)
-                row("2× size", scale: 2)
+                ForEach(PillMaterial.allCases) { material in
+                    row("\(material.title), bar size", material: material, scale: 1)
+                    row("\(material.title), 2× size", material: material, scale: 2)
+                }
             }
             .padding(20)
         }
-        .frame(width: 1120, height: 320)
+        .frame(width: 1120, height: 520)
         .clipped()
         .environment(\.barActions, BarActions())
         .task { wallpaper = await WallpaperThumbnail.shared.image() }
     }
 
-    private func row(_ title: String, scale: CGFloat) -> some View {
+    private func row(_ title: String, material: PillMaterial, scale: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title).font(.caption.bold()).foregroundStyle(.white).shadow(radius: 2)
             HStack(spacing: 14) {
-                ForEach(materials(scale: scale)) { material in
+                ForEach(Self.refractions, id: \.self) { refraction in
                     SampleDesktopPill()
                         .environment(
                             \.pillStyleOverride,
-                            PillStyleOverride(material: material, samplesWindowContent: true)
+                            PillStyleOverride(
+                                material: material,
+                                refraction: refraction,
+                                samplesWindowContent: true
+                            )
                         )
                         .environment(\.barMetrics, metrics(scale: scale))
                         .barColorScheme()
@@ -70,9 +77,8 @@ struct MaterialLabView: View {
         }
     }
 
-    private func materials(scale: CGFloat) -> [PillMaterial] {
-        PillMaterial.allCases
-    }
+    /// AppKit's own refraction, then stronger.
+    private static let refractions = [1.0, 6, 15]
 
     private func metrics(scale: CGFloat) -> BarMetrics {
         let base = BarMetrics(style: style)
