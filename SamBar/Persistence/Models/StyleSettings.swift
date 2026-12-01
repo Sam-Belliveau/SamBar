@@ -36,9 +36,10 @@ final class StyleSettings: SingletonModel {
     // MARK: Text
 
     var fontFamily = ""
-    var fontSize = 14.0
+    /// 13 pt semibold over 13 pt regular matches macOS notifications.
+    var fontSize = 13.0
     /// Desktop labels and event times.
-    var strongWeightRaw = FontWeight.bold.rawValue
+    var strongWeightRaw = FontWeight.semibold.rawValue
     /// Event titles.
     var titleWeightRaw = FontWeight.regular.rawValue
     /// Let the glass pick legible text colors for whatever is behind it.
@@ -97,7 +98,7 @@ extension StyleSettings {
         set { materialRaw = newValue.rawValue }
     }
     var strongWeight: FontWeight {
-        get { FontWeight(rawValue: strongWeightRaw) ?? .bold }
+        get { FontWeight(rawValue: strongWeightRaw) ?? .semibold }
         set { strongWeightRaw = newValue.rawValue }
     }
     var titleWeight: FontWeight {
