@@ -15,8 +15,8 @@ final class StyleSettings: SingletonModel {
     // MARK: Appearance
 
     var placementRaw = PillPlacement.notch.rawValue
-    var materialRaw = PillMaterial.ultraThin.rawValue
-    var appearanceRaw = BarAppearance.dark.rawValue
+    var materialRaw = PillMaterial.glass.rawValue
+    var appearanceRaw = BarAppearance.automatic.rawValue
     /// Tint laid over the material; its opacity sets the tint strength.
     var tintHex = "#00000000"
     /// Corner radius as a fraction of half the pill height: 1 is a full capsule.
@@ -94,12 +94,12 @@ extension StyleSettings {
         set { placementRaw = newValue.rawValue }
     }
     var appearance: BarAppearance {
-        get { BarAppearance(rawValue: appearanceRaw) ?? .dark }
+        get { BarAppearance(rawValue: appearanceRaw) ?? .automatic }
         set { appearanceRaw = newValue.rawValue }
     }
 
     var material: PillMaterial {
-        get { PillMaterial(rawValue: materialRaw) ?? .ultraThin }
+        get { PillMaterial(rawValue: materialRaw) ?? .glass }
         set { materialRaw = newValue.rawValue }
     }
     var strongWeight: FontWeight {
