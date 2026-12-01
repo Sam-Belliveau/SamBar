@@ -110,6 +110,7 @@ struct MaterialLabView: View {
             contentHeight: base.contentHeight * scale,
             horizontalPadding: base.horizontalPadding * scale,
             verticalPadding: base.verticalPadding * scale,
+            bottomPadding: base.bottomPadding * scale,
             spacing: base.spacing,
             cornerRadius: base.cornerRadius * scale,
             iconSize: base.iconSize * scale,

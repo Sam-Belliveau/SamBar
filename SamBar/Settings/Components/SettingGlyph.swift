@@ -6,6 +6,7 @@ enum SettingGlyph {
     case spacing
     case horizontalPadding
     case verticalPadding
+    case bottomPadding
     case roundness
     case titleWidth
     case iconSize
@@ -28,8 +29,9 @@ struct SettingGlyphView: View {
     @ViewBuilder private var drawing: some View {
         switch glyph {
         case .spacing: spacing
-        case .horizontalPadding: padding(horizontal: true)
-        case .verticalPadding: padding(horizontal: false)
+        case .horizontalPadding: padding(.beside)
+        case .verticalPadding: padding(.above)
+        case .bottomPadding: padding(.below)
         case .roundness: roundness
         case .titleWidth: titleWidth
         case .iconSize: iconSize
@@ -48,22 +50,25 @@ struct SettingGlyphView: View {
         }
     }
 
+    private enum PaddingBand { case beside, above, below }
+
     /// A pill and its content, with only the padding being set highlighted:
-    /// the bands beside the content, or the band above it.
-    private func padding(horizontal: Bool) -> some View {
+    /// the bands beside the content, or the band above or below it.
+    private func padding(_ band: PaddingBand) -> some View {
         ZStack {
             Capsule().stroke(style: stroke)
             HStack(spacing: 1) {
-                if horizontal { Rectangle().fill(Color.accentColor).frame(width: 2.5) }
+                if band == .beside { Rectangle().fill(Color.accentColor).frame(width: 2.5) }
                 VStack(spacing: 1) {
-                    if !horizontal { Rectangle().fill(Color.accentColor).frame(height: 2.5) }
+                    if band == .above { Rectangle().fill(Color.accentColor).frame(height: 2.5) }
                     RoundedRectangle(cornerRadius: 1).fill(.primary.opacity(0.6))
+                    if band == .below { Rectangle().fill(Color.accentColor).frame(height: 2.5) }
                 }
-                if horizontal { Rectangle().fill(Color.accentColor).frame(width: 2.5) }
+                if band == .beside { Rectangle().fill(Color.accentColor).frame(width: 2.5) }
             }
-            .padding(.horizontal, horizontal ? 3 : 5)
-            .padding(.top, horizontal ? 3 : 2)
-            .padding(.bottom, 3)
+            .padding(.horizontal, band == .beside ? 3 : 5)
+            .padding(.top, band == .above ? 2 : 3)
+            .padding(.bottom, band == .below ? 2 : 3)
         }
     }
 

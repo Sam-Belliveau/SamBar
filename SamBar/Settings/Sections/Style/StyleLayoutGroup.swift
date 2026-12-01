@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The two numbers all of the bar's geometry derives from.
+/// The numbers all of the bar's geometry derives from.
 struct StyleLayoutGroup: View {
     @Environment(StyleSettings.self) private var style
 
@@ -24,6 +24,13 @@ struct StyleLayoutGroup: View {
                 icon: .glyph(.verticalPadding),
                 value: $style.verticalPadding,
                 range: 0...16
+            )
+            SettingsSlider(
+                title: "Padding below content",
+                icon: .glyph(.bottomPadding),
+                value: $style.bottomPadding,
+                range: 0...16,
+                step: 0.5
             )
         }
     }

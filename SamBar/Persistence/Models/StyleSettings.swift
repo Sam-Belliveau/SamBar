@@ -37,9 +37,11 @@ final class StyleSettings: SingletonModel {
     /// Space beside content in a pill: at its sides, beside labels and titles,
     /// and between app icons.
     @Attribute(originalName: "padding") var horizontalPadding = 6.0
-    /// Space above content in a pill (and below it when floating; notch pills
-    /// sit on the bezel).
+    /// Space above content in a pill.
     var verticalPadding = 6.0
+    /// Space below content in a pill, between it and the screen edge in notch
+    /// placement; half the space above by default.
+    var bottomPadding = 3.0
 
     // MARK: Text
 
