@@ -70,12 +70,7 @@ final class AppServices {
             focusApp: { [navigator] app, desktop in Task { await navigator.focus(app, on: desktop) } },
             openEvent: { [store] event in CalendarOpener.open(event, action: store.calendar.clickAction) },
             openCalendar: { [store] in CalendarOpener.openCalendar(action: store.calendar.clickAction) },
-            openSettings: { [weak self] section in self?.openSettings(section) },
-            openMaterialLab: { [weak self] in
-                #if DEBUG
-                self?.showMaterialLab()
-                #endif
-            }
+            openSettings: { [weak self] section in self?.openSettings(section) }
         )
     }
 

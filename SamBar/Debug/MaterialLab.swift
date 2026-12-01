@@ -2,7 +2,7 @@
 import AppKit
 import SwiftUI
 
-/// Debug-only test bench for the pill glass, opened from the bar's menu.
+/// Debug-only test bench for the pill glass, opened from Window → Material Lab.
 ///
 /// Shows a real desktop pill over the user's wallpaper in each material at
 /// several refraction strengths, in the bar's dark appearance, at bar size and at twice the size,
