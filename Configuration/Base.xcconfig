@@ -1,0 +1,48 @@
+// Shared build settings. Every strictness knob lives here so it can be read
+// in one sitting; Debug/Release only differ in optimisation and signing.
+
+PRODUCT_NAME = SamBar
+PRODUCT_BUNDLE_IDENTIFIER = com.samb.SamBar
+MACOSX_DEPLOYMENT_TARGET = 26.0
+MARKETING_VERSION = 0.1.0
+CURRENT_PROJECT_VERSION = 1
+
+// MARK: - Swift language & concurrency
+
+SWIFT_VERSION = 6.0
+SWIFT_STRICT_CONCURRENCY = complete
+SWIFT_APPROACHABLE_CONCURRENCY = YES
+SWIFT_DEFAULT_ACTOR_ISOLATION = nonisolated
+SWIFT_UPCOMING_FEATURE_EXISTENTIAL_ANY = YES
+SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES
+SWIFT_UPCOMING_FEATURE_NONISOLATED_NONSENDING_BY_DEFAULT = YES
+SWIFT_UPCOMING_FEATURE_INFER_ISOLATED_CONFORMANCES = YES
+SWIFT_STRICT_MEMORY_SAFETY = YES
+
+// MARK: - Warnings are errors
+
+SWIFT_TREAT_WARNINGS_AS_ERRORS = YES
+GCC_TREAT_WARNINGS_AS_ERRORS = YES
+CLANG_WARN_DOCUMENTATION_COMMENTS = YES
+ENABLE_STRICT_OBJC_MSGSEND = YES
+
+// MARK: - Runtime hardening
+// Not sandboxed: reading other apps' windows, Mission Control preferences and
+// private SkyLight symbols are all unavailable inside the App Sandbox.
+
+ENABLE_HARDENED_RUNTIME = YES
+ENABLE_APP_SANDBOX = NO
+ENABLE_USER_SCRIPT_SANDBOXING = NO
+DEAD_CODE_STRIPPING = YES
+COMBINE_HIDPI_IMAGES = YES
+
+// MARK: - Signing
+
+DEVELOPMENT_TEAM = B6Z47YT537
+CODE_SIGN_STYLE = Automatic
+CODE_SIGN_IDENTITY = Apple Development
+CODE_SIGN_ENTITLEMENTS = SamBar/Resources/SamBar.entitlements
+
+// Machine-specific overrides (gitignored). Used to build without iCloud before a
+// provisioning profile exists, and by CI to choose how the release is signed.
+#include? "Local.xcconfig"

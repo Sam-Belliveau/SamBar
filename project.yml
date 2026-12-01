@@ -1,0 +1,74 @@
+# XcodeGen spec — the .xcodeproj is generated from this file (`make project`)
+# and is intentionally not committed, so build settings live in exactly one
+# reviewable place: the xcconfig files under Configuration/.
+name: SamBar
+
+options:
+  bundleIdPrefix: com.samb
+  deploymentTarget:
+    macOS: "26.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+  generateEmptyDirectories: false
+
+configFiles:
+  Debug: Configuration/Debug.xcconfig
+  Release: Configuration/Release.xcconfig
+
+targets:
+  SamBar:
+    type: application
+    platform: macOS
+    sources:
+      - path: SamBar
+    info:
+      path: SamBar/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: SamBar
+        CFBundleName: SamBar
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.utilities
+        LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
+        LSUIElement: true
+        NSHumanReadableCopyright: Copyright © 2026 Sam Belliveau. MIT License.
+        NSCalendarsFullAccessUsageDescription: >-
+          SamBar shows your upcoming events in the bar.
+        NSAccessibilityUsageDescription: >-
+          SamBar switches desktops and focuses app windows when you click them.
+    preBuildScripts:
+      - name: SwiftLint
+        basedOnDependencyAnalysis: false
+        script: |
+          export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+          if command -v swiftlint >/dev/null; then
+            swiftlint lint --strict --quiet --config "$SRCROOT/.swiftlint.yml" "$SRCROOT"
+          else
+            echo "warning: SwiftLint is not installed (brew install swiftlint)"
+          fi
+
+  SamBarTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: SamBarTests
+    dependencies:
+      - target: SamBar
+    settings:
+      base:
+        PRODUCT_NAME: SamBarTests
+        PRODUCT_BUNDLE_IDENTIFIER: com.samb.SamBarTests
+        CODE_SIGN_ENTITLEMENTS: ""
+        GENERATE_INFOPLIST_FILE: YES
+        BUNDLE_LOADER: $(TEST_HOST)
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/SamBar.app/Contents/MacOS/SamBar
+
+schemes:
+  SamBar:
+    build:
+      targets:
+        SamBar: all
+        SamBarTests: [test]
+    test:
+      targets:
+        - SamBarTests
