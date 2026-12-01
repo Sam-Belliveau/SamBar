@@ -29,8 +29,7 @@ struct StyleLayoutGroup: View {
                 title: "Padding below content",
                 icon: .glyph(.bottomPadding),
                 value: $style.bottomPadding,
-                range: 0...16,
-                step: 0.5
+                range: 0...16
             )
         }
     }

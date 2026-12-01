@@ -39,6 +39,7 @@ struct SettingsDisclosure<Label: View, Content: View>: View {
             }
         }
         .clipped()
+        .containerValue(\.drawsOwnDivider, true)
     }
 
     private func toggle() {

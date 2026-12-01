@@ -33,7 +33,7 @@ struct SettingsCard<Content: View>: View {
         VStack(alignment: .leading, spacing: 0) {
             Group(subviews: content) { rows in
                 ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
-                    if index > 0 {
+                    if index > 0 && !row.containerValues.drawsOwnDivider {
                         Divider().padding(.leading, 12)
                             .accessibilityHidden(true)
                     }
@@ -49,6 +49,12 @@ struct SettingsCard<Content: View>: View {
             RoundedRectangle(cornerRadius: 10).strokeBorder(Color(nsColor: .separatorColor), lineWidth: 0.5)
         }
     }
+}
+
+extension ContainerValues {
+    /// The row starts with a rule of its own, such as a disclosure's header,
+    /// so the card doesn't draw a divider above it.
+    @Entry var drawsOwnDivider = false
 }
 
 /// Label (with optional subtitle) on the left, control on the right.
