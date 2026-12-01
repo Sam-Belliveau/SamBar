@@ -37,6 +37,16 @@ struct FontSpec: Hashable, Sendable {
 
     var font: Font { Font(nsFont) }
 
+    /// How far below the line's centre the centre of the capital letters sits.
+    /// Text is moved up by this so its visible glyphs, not its line box
+    /// (which includes descender space), centre against icons.
+    var opticalCenterOffset: CGFloat {
+        let font = nsFont
+        let capCenterFromTop = font.ascender - font.capHeight / 2
+        let lineCenterFromTop = (font.ascender - font.descender) / 2
+        return capCenterFromTop - lineCenterFromTop
+    }
+
     /// Height of one line of text, as SwiftUI lays it out.
     var lineHeight: CGFloat {
         let font = nsFont

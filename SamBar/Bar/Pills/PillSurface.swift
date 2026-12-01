@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Which sides of a pill get the standard inner padding. The side holding a
-/// stacked inner pill is left flush, so the inner pill shares the outer edge.
+/// Which sides of a pill get side padding. The side holding a stacked inner
+/// pill is left flush, so the inner pill shares the outer pill's edge.
 struct PillEdges: OptionSet, Sendable {
     let rawValue: Int
 
@@ -10,8 +10,12 @@ struct PillEdges: OptionSet, Sendable {
     static let both: Self = [.leading, .trailing]
 }
 
-/// Draws content as a pill: padding, height, material and border, all from
-/// `StyleSettings`. Every island in the bar goes through this one modifier.
+/// Draws content as a pill: side padding and height from `BarMetrics`, material
+/// and outline from `StyleSettings`. Every island in the bar goes through here.
+///
+/// Children of a pill are full pill height: inner pills fill it, and everything
+/// else is wrapped in `pillBand()`, which places it in the content band. That
+/// way an inner pill is never squeezed into the band and pushed off the edge.
 struct PillSurface: ViewModifier {
     /// Active desktop, or an event that is happening soon.
     let isHighlighted: Bool
@@ -23,25 +27,21 @@ struct PillSurface: ViewModifier {
     func body(content: Content) -> some View {
         let shape = PillShape(placement: style.placement, cornerRadius: metrics.cornerRadius)
         content
-            .padding(.leading, paddedEdges.contains(.leading) ? style.pillPadding : 0)
-            .padding(.trailing, paddedEdges.contains(.trailing) ? style.pillPadding : 0)
-            .modifier(PillContentPlacement())
-            // Icons animating out while the pill shrinks must not spill past its edge.
+            .padding(.leading, paddedEdges.contains(.leading) ? metrics.horizontalPadding : 0)
+            .padding(.trailing, paddedEdges.contains(.trailing) ? metrics.horizontalPadding : 0)
+            .frame(height: metrics.pillHeight)
+            // Anything animating in or out stays inside the pill.
             .clipShape(shape)
-            // The border is part of the content so it draws above the glass, not under it.
-            .overlay { PillBorder(shape: shape, isHighlighted: isHighlighted) }
-            .modifier(PillMaterialFill(shape: shape, material: style.material, tint: tint))
+            // Drawn with the content so the outline sits above the glass, not under it.
+            .overlay { PillOutline(shape: shape, isHighlighted: isHighlighted) }
+            .modifier(PillMaterialFill(material: style.material, tint: HexColor.color(style.tintHex), shape: shape))
             .contentShape(shape)
-    }
-
-    private var tint: Color {
-        HexColor.color(isHighlighted ? style.activeTintHex : style.tintHex)
     }
 }
 
-/// A pill stacked inside another one — the `⌘N` label of a desktop, or an
-/// event's time. It gets a solid darker fill rather than a second layer of
-/// glass, which would blur the glass beneath it.
+/// A pill stacked inside another one — a desktop's label or an event's time.
+/// It gets a light fill instead of a second layer of glass, which would blur
+/// the glass beneath it.
 struct InnerPillSurface: ViewModifier {
     let isHighlighted: Bool
 
@@ -51,33 +51,30 @@ struct InnerPillSurface: ViewModifier {
     func body(content: Content) -> some View {
         let shape = PillShape(placement: style.placement, cornerRadius: metrics.cornerRadius)
         content
-            .padding(.horizontal, style.pillPadding)
-            .modifier(PillContentPlacement())
+            .padding(.horizontal, metrics.horizontalPadding)
+            .pillBand()
             .background(HexColor.color(style.innerTintHex), in: shape)
-            .overlay { PillBorder(shape: shape, isHighlighted: isHighlighted) }
+            .overlay { PillOutline(shape: shape, isHighlighted: isHighlighted) }
     }
 }
 
-/// Places content inside a pill: centred in a band as tall as the tallest
-/// content (so text lines up with the icons' centres), with `BarMetrics`'
-/// padding above and below. In notch placement the bottom padding is a small
-/// inset, so content sits on the bezel instead of being balanced against it.
-private struct PillContentPlacement: ViewModifier {
+/// Centres content in a band as tall as the tallest content, so text lines up
+/// with icons, then adds the padding above (and below, when floating). In notch
+/// placement content sits directly on the bezel. The result is pill height.
+private struct PillBand: ViewModifier {
     @Environment(\.barMetrics) private var metrics
 
     func body(content: Content) -> some View {
         content
             .frame(height: metrics.contentHeight)
-            .padding(.top, metrics.topPadding)
+            .padding(.top, metrics.padding)
             .padding(.bottom, metrics.bottomPadding)
     }
 }
 
-/// The outline shared by outer and inner pills; brighter when highlighted.
-///
-/// A notch pill grows out of the screen edge, so its outline runs up the sides
-/// and over the top only: the bottom stroke is masked away.
-private struct PillBorder: View {
+/// The outline: brighter when highlighted. A notch pill grows out of the screen
+/// edge, so its outline runs up the sides and over the top only.
+private struct PillOutline: View {
     let shape: PillShape
     let isHighlighted: Bool
 
@@ -96,28 +93,6 @@ private struct PillBorder: View {
     }
 }
 
-/// The surface under a pill's content.
-private struct PillMaterialFill: ViewModifier {
-    let shape: PillShape
-    let material: PillMaterial
-    let tint: Color
-
-    func body(content: Content) -> some View {
-        switch material {
-        case .glass:
-            content.glassEffect(.regular.tint(tint).interactive(), in: shape)
-        case .clearGlass:
-            content.glassEffect(.clear.tint(tint).interactive(), in: shape)
-        case .frosted:
-            content
-                .background(tint, in: shape)
-                .background(.ultraThinMaterial, in: shape)
-        case .solid:
-            content.background(tint, in: shape)
-        }
-    }
-}
-
 extension View {
     func pill(highlighted: Bool = false, padded edges: PillEdges = .both) -> some View {
         modifier(PillSurface(isHighlighted: highlighted, paddedEdges: edges))
@@ -125,5 +100,10 @@ extension View {
 
     func innerPill(highlighted: Bool = false) -> some View {
         modifier(InnerPillSurface(isHighlighted: highlighted))
+    }
+
+    /// Places non-pill content (text, icons) in the pill's content band.
+    func pillBand() -> some View {
+        modifier(PillBand())
     }
 }

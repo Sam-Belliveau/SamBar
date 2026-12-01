@@ -1,50 +1,62 @@
 import CoreGraphics
 import SwiftUI
 
-/// The bar's geometry, derived from settings rather than stored: the pill is as
-/// tall as its tallest content (icons or a line of text) plus padding, and its
-/// corner radius is a fraction of its height. Changing the font size therefore
-/// resizes the whole bar, the windows, and Rectangle's gaps together.
+/// The bar's geometry, derived from `StyleSettings` rather than stored.
+///
+/// A pill is as tall as its tallest content (an icon or a line of text) plus
+/// `padding`; its corner radius is a fraction of that height; and its side
+/// padding grows just enough to keep content clear of the rounded corners.
+/// Changing the font size therefore resizes pills, windows and Rectangle's gaps
+/// together, and no setting can make content clip.
 struct BarMetrics: Equatable, Sendable {
+    let isNotch: Bool
     /// Tallest content in any pill; shorter content is centred against it.
     let contentHeight: CGFloat
-    /// Space under the content: the notch inset, or the vertical padding when floating.
-    let bottomPadding: CGFloat
-    let topPadding: CGFloat
+    /// `StyleSettings.padding`: above content, below it when floating, and between items.
+    let padding: CGFloat
+    /// `StyleSettings.spacing`: around every pill.
+    let spacing: CGFloat
     let cornerRadius: CGFloat
-    /// Floating placement's gap below the pills.
-    let lift: CGFloat
+    let iconSize: CGFloat
 
-    var pillHeight: CGFloat { topPadding + contentHeight + bottomPadding }
-    var windowHeight: CGFloat { pillHeight + lift }
+    var bottomPadding: CGFloat { isNotch ? 0 : padding }
+    var pillHeight: CGFloat { padding + contentHeight + bottomPadding }
+    /// Floating pills sit `spacing` above the screen edge, like every other gap.
+    var windowHeight: CGFloat { pillHeight + (isNotch ? 0 : spacing) }
 
-    static let placeholder = Self(contentHeight: 17, bottomPadding: 1, topPadding: 3, cornerRadius: 8, lift: 0)
+    /// Space between a pill's side and its content: the padding, plus whatever
+    /// the rounded corner needs so the content's corners stay inside the shape.
+    var horizontalPadding: CGFloat {
+        padding + Self.cornerClearance(radius: cornerRadius, verticalInset: padding)
+    }
+
+    static let placeholder = Self(
+        isNotch: true, contentHeight: 17, padding: 3, spacing: 6, cornerRadius: 8, iconSize: 17
+    )
+
+    /// How far in from a side a box must start so its corner, `verticalInset`
+    /// below the top edge, lies inside a corner arc of `radius`.
+    static func cornerClearance(radius: CGFloat, verticalInset: CGFloat) -> CGFloat {
+        guard radius > verticalInset else { return 0 }
+        let rise = radius - verticalInset
+        return radius - (radius * radius - rise * rise).squareRoot()
+    }
 }
 
 extension BarMetrics {
     @MainActor
-    init(style: StyleSettings, desktops: DesktopSettings, calendar: CalendarSettings) {
+    init(style: StyleSettings) {
+        let content = max(style.iconSize, style.strongFont.lineHeight, style.regularFont.lineHeight)
         let isNotch = style.placement == .notch
-        let content = max(
-            desktops.iconSize,
-            desktops.labelFont.lineHeight,
-            calendar.titleFont.lineHeight,
-            calendar.timeFont.lineHeight
-        )
-        let top = style.verticalPadding
-        let bottom = isNotch ? style.notchContentInset : style.verticalPadding
+        let height = style.padding + content + (isNotch ? 0 : style.padding)
         self.init(
+            isNotch: isNotch,
             contentHeight: content,
-            bottomPadding: bottom,
-            topPadding: top,
-            cornerRadius: style.cornerRoundness.clamped(to: 0...1) * (top + content + bottom) / 2,
-            lift: isNotch ? 0 : style.floatingLift
+            padding: style.padding,
+            spacing: style.spacing,
+            cornerRadius: style.cornerRoundness.clamped(to: 0...1) * height / 2,
+            iconSize: style.iconSize
         )
-    }
-
-    @MainActor
-    init(store: SettingsStore) {
-        self.init(style: store.style, desktops: store.desktops, calendar: store.calendar)
     }
 }
 

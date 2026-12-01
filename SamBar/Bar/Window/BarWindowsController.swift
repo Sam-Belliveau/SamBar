@@ -7,12 +7,18 @@ final class BarWindowsController {
     typealias ContentFactory = @MainActor (ScreenDescriptor) -> NSView
 
     private let metrics: @MainActor () -> BarMetrics
+    private let appearance: @MainActor () -> BarAppearance
     private let makeContent: ContentFactory
     private var panels: [CGDirectDisplayID: BarPanel] = [:]
     private var tasks: [Task<Void, Never>] = []
 
-    init(metrics: @escaping @MainActor () -> BarMetrics, makeContent: @escaping ContentFactory) {
+    init(
+        metrics: @escaping @MainActor () -> BarMetrics,
+        appearance: @escaping @MainActor () -> BarAppearance,
+        makeContent: @escaping ContentFactory
+    ) {
         self.metrics = metrics
+        self.appearance = appearance
         self.makeContent = makeContent
     }
 
@@ -28,6 +34,12 @@ final class BarWindowsController {
             metrics().windowHeight
         } onChange: { [weak self] _ in
             self?.layoutPanels()
+        })
+        // Glass renders light or dark from the window's appearance, so set it there.
+        tasks.append(ObservationTracking.track { [appearance] in
+            appearance()
+        } onChange: { [weak self] _ in
+            self?.applyAppearance()
         })
         syncPanels()
     }
@@ -45,7 +57,15 @@ final class BarWindowsController {
             panel.contentView = makeContent(screen)
             panels[screen.displayID] = panel
         }
+        applyAppearance()
         layoutPanels()
+    }
+
+    private func applyAppearance() {
+        let nsAppearance = appearance().nsAppearance
+        for panel in panels.values {
+            panel.appearance = nsAppearance
+        }
     }
 
     private func layoutPanels() {

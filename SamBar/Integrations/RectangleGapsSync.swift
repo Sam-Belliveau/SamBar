@@ -22,9 +22,9 @@ final class RectangleGapsSync {
             Inputs(
                 isEnabled: store.general.managesRectangleGaps,
                 gaps: RectangleGaps.gaps(
-                    barHeight: Double(BarMetrics(store: store).windowHeight),
-                    edgePadding: store.style.edgePadding,
-                    pillSpacing: store.style.pillSpacing
+                    barHeight: Double(BarMetrics(style: store.style).windowHeight),
+                    edgePadding: store.style.spacing,
+                    pillSpacing: store.style.spacing
                 )
             )
         }, onChange: { [debouncer] inputs in
