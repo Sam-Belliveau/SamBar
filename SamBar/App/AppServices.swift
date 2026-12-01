@@ -19,7 +19,6 @@ final class AppServices {
     private let rectangle: RectangleGapsSync
     private lazy var bars = BarWindowsController(
         metrics: { [store] in BarMetrics(style: store.style) },
-        appearance: { [store] in store.style.appearance },
         makeContent: makeBarView
     )
     private lazy var settingsWindow = SettingsWindowController(makeContent: { [weak self] in

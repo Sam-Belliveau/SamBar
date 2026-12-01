@@ -21,16 +21,6 @@ struct StyleAppearanceGroup: View {
                 options: PillMaterial.allCases,
                 name: \.title
             ) { StylePreview(placement: style.placement, material: $0) }
-            LabeledContent {
-                Picker("Glass", selection: $style.appearance) {
-                    ForEach(BarAppearance.allCases) { Text($0.title).tag($0) }
-                }
-                .labelsHidden()
-                .pickerStyle(.segmented)
-                .fixedSize()
-            } label: {
-                Label("Glass", systemImage: "circle.righthalf.filled")
-            }
             SettingsColorRow(title: "Tint", icon: "drop", hex: $style.tintHex)
             SettingsColorRow(title: "Active outline", icon: .glyph(.outline), hex: $style.activeBorderHex)
             SettingsSlider(

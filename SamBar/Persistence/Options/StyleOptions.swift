@@ -36,19 +36,3 @@ enum PillMaterial: String, Codable, CaseIterable, Identifiable, Sendable {
         }
     }
 }
-
-/// Whether the bar's glass and text render light or dark.
-enum BarAppearance: String, Codable, CaseIterable, Identifiable, Sendable {
-    case automatic
-    case light
-    case dark
-
-    var id: Self { self }
-    var title: String {
-        switch self {
-        case .automatic: "Match System"
-        case .light: "Light"
-        case .dark: "Dark"
-        }
-    }
-}

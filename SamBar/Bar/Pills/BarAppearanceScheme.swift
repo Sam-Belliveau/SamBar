@@ -1,24 +1,12 @@
 import SwiftUI
 
-extension BarAppearance {
-    /// The SwiftUI color scheme matching this appearance; `nil` follows the system.
-    var colorScheme: ColorScheme? {
-        switch self {
-        case .automatic: nil
-        case .light: .light
-        case .dark: .dark
-        }
-    }
-}
-
-/// Renders bar content in the bar's appearance, so text colors and materials
-/// resolve the same in the bar windows and in the settings previews.
+/// The bar is always dark: light text on glass reads far better at the bottom
+/// of the screen than dark text on light glass. Bar content, settings previews
+/// and the Material Lab all render through this, so they resolve colors and
+/// materials identically.
 struct BarColorScheme: ViewModifier {
-    @Environment(StyleSettings.self) private var style
-    @Environment(\.colorScheme) private var inherited
-
     func body(content: Content) -> some View {
-        content.environment(\.colorScheme, style.appearance.colorScheme ?? inherited)
+        content.environment(\.colorScheme, .dark)
     }
 }
 

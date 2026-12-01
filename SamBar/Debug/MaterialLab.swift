@@ -5,7 +5,7 @@ import SwiftUI
 /// Debug-only test bench for pill materials, opened from the bar's menu.
 ///
 /// Shows every material on a real desktop pill over the user's wallpaper, in
-/// dark and light appearance and at twice the size, so materials can be
+/// the bar's dark appearance, at bar size and at twice the size, so materials can be
 /// compared side by side (and captured, since it is SamBar's own window).
 @MainActor
 enum MaterialLab {
@@ -17,7 +17,7 @@ enum MaterialLab {
             return
         }
         let window = NSWindow(
-            contentRect: CGRect(x: 0, y: 0, width: 1120, height: 520),
+            contentRect: CGRect(x: 0, y: 0, width: 1120, height: 320),
             styleMask: [.titled, .closable, .miniaturizable],
             backing: .buffered,
             defer: false
@@ -42,20 +42,18 @@ struct MaterialLabView: View {
                 Image(decorative: wallpaper, scale: 1).resizable().scaledToFill()
             }
             VStack(alignment: .leading, spacing: 18) {
-                row("Dark", scheme: .dark)
-                row("Light", scheme: .light)
-                row("Dark, 2× size", scheme: .dark, scale: 2)
-                row("Light, 2× size", scheme: .light, scale: 2)
+                row("Bar size", scale: 1)
+                row("2× size", scale: 2)
             }
             .padding(20)
         }
-        .frame(width: 1120, height: 520)
+        .frame(width: 1120, height: 320)
         .clipped()
         .environment(\.barActions, BarActions())
         .task { wallpaper = await WallpaperThumbnail.shared.image() }
     }
 
-    private func row(_ title: String, scheme: ColorScheme, scale: CGFloat = 1) -> some View {
+    private func row(_ title: String, scale: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title).font(.caption.bold()).foregroundStyle(.white).shadow(radius: 2)
             HStack(spacing: 14) {
@@ -66,7 +64,7 @@ struct MaterialLabView: View {
                             PillStyleOverride(material: material, blursWithinWindow: true)
                         )
                         .environment(\.barMetrics, metrics(scale: scale))
-                        .environment(\.colorScheme, scheme)
+                        .barColorScheme()
                 }
             }
         }
