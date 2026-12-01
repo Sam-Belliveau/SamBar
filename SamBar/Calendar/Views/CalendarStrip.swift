@@ -1,11 +1,13 @@
 import SwiftUI
 
 /// Upcoming events, right-aligned, showing as many as fit beside the desktops.
-/// Redraws every minute so relative times ("In 12m") stay current.
+/// Redraws every minute so relative times ("In 12m") stay current. Ended events
+/// leave to the left and newly fitting ones arrive from the right.
 struct CalendarStrip: View {
     @Environment(CalendarModel.self) private var model
     @Environment(CalendarSettings.self) private var settings
     @Environment(StyleSettings.self) private var style
+    @Environment(\.barMetrics) private var barMetrics
     @Environment(\.barActions) private var actions
     @State private var availableWidth: CGFloat = 0
 
@@ -23,20 +25,26 @@ struct CalendarStrip: View {
         let visible = EventFitter.visibleCount(
             itemWidths: rows.map { metrics.eventWidth(title: $0.event.title, time: $0.time) },
             available: availableWidth,
-            spacing: style.pillSpacing,
+            spacing: barMetrics.spacing,
             overflowWidth: metrics.countWidth
         )
-        return HStack(alignment: .bottom, spacing: style.pillSpacing) {
-            if rows.isEmpty {
-                emptyState
-            }
-            ForEach(rows.prefix(visible)) { row in
-                EventPill(event: row.event, timeText: row.time, isImminent: row.isImminent)
-            }
-            if rows.count > visible {
-                MessagePill(text: "+\(rows.count - visible)") { actions.openCalendar() }
+        let shown = Array(rows.prefix(visible))
+        return GlassEffectContainer(spacing: barMetrics.spacing / 2) {
+            HStack(alignment: .bottom, spacing: barMetrics.spacing) {
+                if rows.isEmpty {
+                    emptyState.transition(BarTransitions.fade)
+                }
+                ForEach(shown) { row in
+                    EventPill(event: row.event, timeText: row.time, isImminent: row.isImminent)
+                        .transition(BarTransitions.event)
+                }
+                if rows.count > visible {
+                    MessagePill(text: "+\(rows.count - visible)") { actions.openCalendar() }
+                        .transition(BarTransitions.fade)
+                }
             }
         }
+        .animation(.smooth(duration: style.animationDuration), value: shown.map(\.id))
     }
 
     @ViewBuilder private var emptyState: some View {
@@ -72,11 +80,10 @@ struct CalendarStrip: View {
 
     private var metrics: EventPillMetrics {
         EventPillMetrics(
-            titleFont: settings.titleFont,
-            timeFont: settings.timeFont,
-            maxTitleWidth: settings.maxTitleWidth,
-            padding: style.pillPadding,
-            gap: EventPillLayout.gap,
+            titleFont: style.regularFont,
+            maxTitleWidth: style.maxEventTitleWidth,
+            timeFont: style.strongFont,
+            sidePadding: barMetrics.horizontalPadding,
             stacksTime: style.stacksInnerPills
         )
     }

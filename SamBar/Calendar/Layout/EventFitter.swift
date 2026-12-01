@@ -25,14 +25,15 @@ enum EventFitter {
     }
 }
 
-/// Widths of the calendar's pills, measured with the exact fonts they are drawn in.
+/// Widths of the calendar's pills, mirroring `EventPill`'s layout, measured with
+/// the exact fonts they are drawn in.
 struct EventPillMetrics {
     let titleFont: FontSpec
-    let timeFont: FontSpec
     let maxTitleWidth: CGFloat
-    let padding: CGFloat
-    let gap: CGFloat
-    /// The time sits in an inner pill, which adds its own padding on both sides.
+    let timeFont: FontSpec
+    /// `BarMetrics.horizontalPadding`: the pill's side padding and the title–time gap.
+    let sidePadding: CGFloat
+    /// The time sits in an inner pill with side padding of its own.
     let stacksTime: Bool
 
     func titleWidth(_ title: String) -> CGFloat {
@@ -40,12 +41,12 @@ struct EventPillMetrics {
     }
 
     func eventWidth(title: String, time: String) -> CGFloat {
-        let titlePart = title.isEmpty ? 0 : titleWidth(title) + gap
-        let innerPadding = stacksTime && !title.isEmpty ? padding : 0
-        return padding * 2 + innerPadding + titlePart + TextMeasurer.width(of: time, font: timeFont)
+        let timeText = TextMeasurer.width(of: time, font: timeFont)
+        let timePart = stacksTime ? timeText + sidePadding * 2 : timeText + sidePadding
+        return sidePadding + titleWidth(title) + sidePadding + timePart
     }
 
     func countWidth(_ hidden: Int) -> CGFloat {
-        padding * 2 + TextMeasurer.width(of: "+\(hidden)", font: timeFont)
+        sidePadding * 2 + TextMeasurer.width(of: "+\(hidden)", font: timeFont)
     }
 }
