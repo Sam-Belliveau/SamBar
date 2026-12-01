@@ -5,7 +5,7 @@ import SwiftUI
 /// Debug-only test bench for the pill glass, opened from Window → Material Lab.
 ///
 /// Shows a real desktop pill over the user's wallpaper in each material at
-/// several refraction strengths, in the bar's dark appearance, at bar size and at twice the size,
+/// each frost, in the bar's dark appearance, at bar size and at twice the size,
 /// so they can be compared side by side (and captured, since it is SamBar's own
 /// window).
 @MainActor
@@ -60,13 +60,13 @@ struct MaterialLabView: View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title).font(.caption.bold()).foregroundStyle(.white).shadow(radius: 2)
             HStack(spacing: 14) {
-                ForEach(Self.refractions, id: \.self) { refraction in
+                ForEach(GlassFrost.allCases) { frost in
                     SampleDesktopPill()
                         .environment(
                             \.pillStyleOverride,
                             PillStyleOverride(
                                 material: material,
-                                refraction: refraction,
+                                frost: frost,
                                 samplesWindowContent: true
                             )
                         )
@@ -76,9 +76,6 @@ struct MaterialLabView: View {
             }
         }
     }
-
-    /// AppKit's own refraction, then stronger.
-    private static let refractions = [1.0, 6, 15]
 
     private func metrics(scale: CGFloat) -> BarMetrics {
         let base = BarMetrics(style: style)

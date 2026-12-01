@@ -107,11 +107,7 @@ private final class GlassStack: NSView {
         for overlay in overlays where overlay.alphaValue != edgeOpacity {
             overlay.alphaValue = edgeOpacity
         }
-        for (tuner, view) in zip(tuners, subviews) {
-            if let glass = view as? NSGlassEffectView {
-                let tint = options.tuning.tint(for: tuner.kind).map(HexColor.nsColor)
-                if glass.tintColor != tint { glass.tintColor = tint }
-            }
+        for tuner in tuners {
             tuner.configure(
                 refraction: options.refraction,
                 reach: options.reach,

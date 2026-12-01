@@ -8,6 +8,7 @@ protocol SettingOption: CaseIterable, Identifiable, Hashable where AllCases: Ran
 extension FontWeight: SettingOption {}
 extension PillPlacement: SettingOption {}
 extension PillMaterial: SettingOption {}
+extension GlassFrost: SettingOption {}
 extension AppIconStyle: SettingOption {}
 extension AppIconOrder: SettingOption {}
 extension DesktopLabelStyle: SettingOption {}

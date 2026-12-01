@@ -21,6 +21,13 @@ struct StyleAppearanceGroup: View {
                 options: PillMaterial.allCases,
                 name: \.title
             ) { StylePreview(placement: style.placement, material: $0) }
+            VisualOptionPicker(
+                title: "Frost",
+                systemImage: "drop",
+                selection: $style.glassFrost,
+                options: GlassFrost.allCases,
+                name: \.title
+            ) { StylePreview(placement: style.placement, material: style.material, frost: $0) }
             SettingsSlider(
                 title: "Refraction",
                 icon: "circle.dotted.circle",

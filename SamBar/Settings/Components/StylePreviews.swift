@@ -1,10 +1,11 @@
 import SwiftUI
 
 /// A real desktop pill — the same views the bar draws — over the bottom of the
-/// user's wallpaper, with a chosen placement and material.
+/// user's wallpaper, with a chosen placement, material and frost.
 struct StylePreview: View {
     let placement: PillPlacement
     let material: PillMaterial
+    var frost: GlassFrost?
 
     @Environment(StyleSettings.self) private var style
     @State private var wallpaper: CGImage?
@@ -25,7 +26,7 @@ struct StylePreview: View {
         }
         .environment(
             \.pillStyleOverride,
-            PillStyleOverride(placement: placement, material: material, samplesWindowContent: true)
+            PillStyleOverride(placement: placement, material: material, frost: frost, samplesWindowContent: true)
         )
         .environment(\.barMetrics, metrics)
         .environment(\.barActions, BarActions())

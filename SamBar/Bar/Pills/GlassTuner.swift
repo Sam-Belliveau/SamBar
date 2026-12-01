@@ -5,9 +5,9 @@ import QuartzCore
 ///
 /// AppKit draws glass through private Core Animation filters (a backdrop layer's
 /// `glassBackground`, and others) whose inputs are tuned for large surfaces.
-/// This sets any of their numeric inputs, and the view's private properties, to
-/// values from `GlassTuning`; anything not set keeps AppKit's value, except the
-/// inner refraction, which `refraction` and `reach` scale.
+/// This sets any of their numeric inputs to
+/// values from `GlassTuning` (a `GlassFrost` preset); anything not set keeps
+/// AppKit's value, except the inner refraction, which `refraction` and `reach` scale.
 ///
 /// Everything is private, so it is looked up by name and left alone if it isn't
 /// there. macOS rebuilds the filters when the glass updates, so the values are
@@ -25,7 +25,6 @@ final class GlassTuner {
 
     /// AppKit's values, read before the first change: per layer, then per `"filter.input"`.
     private var originals: [ObjectIdentifier: [String: Double]] = [:]
-    private var propertyOriginals: [String: Double] = [:]
     private var observations: [ObjectIdentifier: NSKeyValueObservation] = [:]
 
     init(kind: GlassLayerKind, view: NSView) {
@@ -46,38 +45,20 @@ final class GlassTuner {
         CATransaction.begin()
         // No implicit animation: the glass would visibly ease between values.
         CATransaction.setDisableActions(true)
-        applyProperties(to: view)
-        var found: [GlassCatalog.Input] = []
-        visit(root, found: &found)
+        visit(root)
         CATransaction.commit()
-        GlassCatalog.shared.record(found, properties: propertyOriginals, for: kind)
     }
 
-    private func applyProperties(to view: NSView) {
-        for property in GlassViewProperty.all where view.responds(to: NSSelectorFromString("set\(property.key):")) {
-            guard let current = (view.value(forKey: property.key) as? NSNumber)?.doubleValue else { continue }
-            let original = propertyOriginals[property.key] ?? current
-            propertyOriginals[property.key] = original
-            let target = overrides[GlassTuning.propertyKey(property)] ?? original
-            guard current != target else { continue }
-            let value = switch property.kind {
-            case .flag: NSNumber(value: target != 0)
-            case .level: NSNumber(value: Int(target.rounded()))
-            }
-            view.setValue(value, forKey: property.key)
-        }
-    }
-
-    private func visit(_ layer: CALayer, found: inout [GlassCatalog.Input]) {
+    private func visit(_ layer: CALayer) {
         if let filters = layer.filters as? [NSObject], !filters.isEmpty {
-            tune(layer, filters: filters, found: &found)
+            tune(layer, filters: filters)
         }
         for sublayer in layer.sublayers ?? [] {
-            visit(sublayer, found: &found)
+            visit(sublayer)
         }
     }
 
-    private func tune(_ layer: CALayer, filters: [NSObject], found: inout [GlassCatalog.Input]) {
+    private func tune(_ layer: CALayer, filters: [NSObject]) {
         let id = ObjectIdentifier(layer)
         var layerOriginals = originals[id] ?? [:]
         for filter in filters {
@@ -91,7 +72,6 @@ final class GlassTuner {
                 let key = "\(name).\(input)"
                 let original = layerOriginals[key] ?? current
                 layerOriginals[key] = original
-                found.append(GlassCatalog.Input(filter: name, input: input, defaultValue: original))
                 let target = overrides[key] ?? scaled(original, key: key)
                 // A filter on a layer only changes through the layer's key path.
                 if abs(current - target) > 0.0001 {

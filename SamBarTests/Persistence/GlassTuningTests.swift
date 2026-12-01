@@ -1,35 +1,22 @@
-import Foundation
 import Testing
 @testable import SamBar
 
-@Suite("Glass tuning")
+@Suite("Glass frost")
 struct GlassTuningTests {
-    @Test(
-        "Private keys read as words",
-        arguments: [
-            ("inputInnerRefractionAmount", "Inner Refraction Amount"),
-            ("inputBlurOpacity0", "Blur Opacity 0"),
-            ("inputSDRHoldingToneEnabled", "SDR Holding Tone Enabled"),
-            ("inputKeyFillHighlightSpreadSDR", "Key Fill Highlight Spread SDR"),
-            ("_subduedState", "Subdued State"),
-        ]
-    )
-    func titles(key: String, title: String) {
-        #expect(GlassNames.title(key) == title)
+    @Test("Clear is AppKit's own glass")
+    func clear() {
+        #expect(GlassFrost.clear.tuning == GlassTuning())
     }
 
-    @Test("Overrides are kept per glass kind and survive encoding")
-    func roundTrip() throws {
-        var tuning = GlassTuning()
-        tuning[.base, "glassBackground.inputBlurRadius"] = 12
-        tuning[.edge, "@_inverseMeshed"] = 1
-        tuning.setTint("#FF000033", for: .edge)
-        tuning.edgeOpacity = 0.3
-        let decoded = try JSONDecoder().decode(GlassTuning.self, from: JSONEncoder().encode(tuning))
-        #expect(decoded == tuning)
-        #expect(decoded.overrides(for: .base) == ["glassBackground.inputBlurRadius": 12])
-        #expect(decoded[.edge, "glassBackground.inputBlurRadius"] == nil)
-        #expect(!decoded.isEmpty)
+    @Test("Each step blurs more and tones what shows through more evenly")
+    func ordering() {
+        let steps = [GlassFrost.light, .medium, .heavy].map(\.tuning)
+        for kind in GlassLayerKind.allCases {
+            let blur = steps.map { $0[kind, "glassBackground.inputBlurRadius"] ?? 0 }
+            let white = steps.map { $0[kind, "glassBackground.inputFaceColorMatrixWhite"] ?? 1 }
+            #expect(blur == blur.sorted() && Set(blur).count == blur.count)
+            #expect(white == white.sorted(by: >))
+        }
     }
 
     @Test("Clearing every value leaves nothing set")
@@ -37,7 +24,6 @@ struct GlassTuningTests {
         var tuning = GlassTuning()
         tuning[.base, "glassBackground.inputBlurRadius"] = 12
         tuning[.base, "glassBackground.inputBlurRadius"] = nil
-        #expect(tuning.overrides(for: .base).isEmpty)
-        #expect(tuning.isEmpty)
+        #expect(tuning == GlassTuning())
     }
 }

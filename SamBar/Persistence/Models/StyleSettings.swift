@@ -27,8 +27,8 @@ final class StyleSettings: SingletonModel {
     /// How far in from the edge the glass bends what is behind it, relative to
     /// AppKit's own band, which on a pill covers only the outermost points.
     var glassRefractionReach = 1.5
-    /// AppKit's private glass settings, set by hand (`GlassTuning`, as JSON).
-    var glassTuningJSON = ""
+    /// How much glass blurs and tones what is behind it.
+    var glassFrostRaw = GlassFrost.medium.rawValue
     /// Corner radius as a fraction of half the pill height: 1 is a full capsule.
     var cornerRoundness = 0.7
 
@@ -110,17 +110,18 @@ extension StyleSettings {
         get { PillPlacement(rawValue: placementRaw) ?? .notch }
         set { placementRaw = newValue.rawValue }
     }
-    var glassTuning: GlassTuning {
-        get { (try? JSONDecoder().decode(GlassTuning.self, from: Data(glassTuningJSON.utf8))) ?? GlassTuning() }
-        set {
-            glassTuningJSON = newValue.isEmpty
-                ? ""
-                : (try? JSONEncoder().encode(newValue)).flatMap { String(data: $0, encoding: .utf8) } ?? ""
-        }
+    var glassFrost: GlassFrost {
+        get { GlassFrost(rawValue: glassFrostRaw) ?? .medium }
+        set { glassFrostRaw = newValue.rawValue }
     }
 
-    func glassOptions(refraction override: Double? = nil) -> GlassOptions {
-        GlassOptions(refraction: override ?? glassRefraction, reach: glassRefractionReach, tuning: glassTuning)
+    /// The glass settings to draw with; a settings preview may override some.
+    func glassOptions(_ override: PillStyleOverride = PillStyleOverride()) -> GlassOptions {
+        GlassOptions(
+            refraction: override.refraction ?? glassRefraction,
+            reach: glassRefractionReach,
+            tuning: (override.frost ?? glassFrost).tuning
+        )
     }
 
     var material: PillMaterial {

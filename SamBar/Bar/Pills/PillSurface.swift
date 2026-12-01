@@ -43,7 +43,7 @@ struct PillSurface: ViewModifier {
                 cornerRadius: metrics.cornerRadius,
                 isNotch: placement == .notch,
                 samplesWindowContent: override.samplesWindowContent,
-                options: style.glassOptions(refraction: override.refraction)
+                options: style.glassOptions(override)
             ))
             // Outlines the pill and its headers together.
             .overlayPreferenceValue(HeaderPillBoundsKey.self) { anchors in
@@ -94,7 +94,7 @@ struct InnerPillSurface: ViewModifier {
                 cornerRadius: metrics.cornerRadius,
                 isNotch: placement == .notch,
                 samplesWindowContent: override.samplesWindowContent,
-                options: style.glassOptions(refraction: override.refraction)
+                options: style.glassOptions(override)
             ))
             .anchorPreference(key: HeaderPillBoundsKey.self, value: .bounds) { [$0] }
     }
