@@ -38,6 +38,14 @@ struct StyleAppearanceGroup: View {
                 unit: .percent
             )
             SettingsSlider(
+                title: "Inactive edge",
+                icon: .glyph(.outline),
+                value: $style.inactiveEdge,
+                range: 0...1,
+                step: 0.05,
+                unit: .percent
+            )
+            SettingsSlider(
                 title: "Corner roundness",
                 icon: .glyph(.roundness),
                 value: $style.cornerRoundness,

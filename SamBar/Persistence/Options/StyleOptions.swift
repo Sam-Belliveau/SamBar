@@ -15,7 +15,7 @@ enum PillPlacement: String, Codable, CaseIterable, Identifiable, Sendable {
 }
 
 /// What pill bodies are made of. Headers (a desktop's label, an event's time)
-/// use the other glass, so they always stand apart from the body.
+/// are always darker clear glass, so they stand apart from either.
 enum PillMaterial: String, Codable, CaseIterable, Identifiable, Sendable {
     case glass
     /// Highly translucent glass, for busy wallpapers; dimmed for legibility.

@@ -19,6 +19,8 @@ final class StyleSettings: SingletonModel {
     /// Strength of the lit edge on the highlighted pills (the active desktop, an
     /// imminent event). 1 is the standard edge, 0 turns it off.
     var edgeHighlight = 1.0
+    /// The edge on every other pill, as a fraction of the highlighted one's.
+    var inactiveEdge = 0.25
     /// How strongly glass bends what is behind it, relative to AppKit's own
     /// amount, which is tuned for much larger surfaces than a bar's pills.
     var glassRefraction = 6.0

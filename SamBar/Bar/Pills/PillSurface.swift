@@ -45,11 +45,15 @@ struct PillSurface: ViewModifier {
                 samplesWindowContent: override.samplesWindowContent,
                 refraction: override.refraction ?? style.glassRefraction
             ))
-            // Only the highlighted pill has a lit edge; Increase Contrast outlines
-            // every pill, more faintly, so each one's bounds are clear.
-            .overlay {
-                if isHighlighted || contrast == .increased {
-                    PillSheen(shape: shape, isNotch: placement == .notch, strength: sheenStrength)
+            // Outlines the pill and its headers together.
+            .overlayPreferenceValue(HeaderPillBoundsKey.self) { anchors in
+                GeometryReader { proxy in
+                    PillSheen(
+                        shape: shape,
+                        isNotch: placement == .notch,
+                        strength: sheenStrength,
+                        headers: anchors.map { proxy[$0] }
+                    )
                 }
             }
             // A pressed pill dims slightly: custom buttons need a press state.
@@ -60,29 +64,23 @@ struct PillSurface: ViewModifier {
             .contentShape(shape)
     }
 
+    /// Increase Contrast brightens every edge, and keeps inactive ones visible
+    /// so each pill's bounds stay clear.
     private var sheenStrength: Double {
-        style.edgeHighlight * (isHighlighted ? 1 : 0.6) * (contrast == .increased ? 1.5 : 1)
+        let increased = contrast == .increased
+        let inactive = increased ? max(style.inactiveEdge, 0.5) : style.inactiveEdge
+        return style.edgeHighlight * (isHighlighted ? 1 : inactive) * (increased ? 1.5 : 1)
     }
 }
 
 /// A pill stacked inside another one — a desktop's label or an event's time.
-/// It is made of the other glass than the body, so the two always contrast:
-/// a dark, clear header on a frosted body, or a light, frosted one on a clear
-/// body.
+/// It is always darker than the body: clear glass, dimmed, so it reads as a
+/// recessed tab whatever the body is made of, and its white label gets the
+/// most contrast.
 struct InnerPillSurface: ViewModifier {
-    /// Lifts a frosted header above the dimmed clear body around it.
-    private static let wash = 0.16
-
     @Environment(StyleSettings.self) private var style
     @Environment(\.barMetrics) private var metrics
     @Environment(\.pillStyleOverride) private var override
-
-    private var kind: LayeredGlass.Kind {
-        switch override.material ?? style.material {
-        case .glass: .clear
-        case .clearGlass: .regular
-        }
-    }
 
     func body(content: Content) -> some View {
         let placement = override.placement ?? style.placement
@@ -90,15 +88,15 @@ struct InnerPillSurface: ViewModifier {
         content
             .padding(.horizontal, metrics.horizontalPadding)
             .pillBand()
-            .background(.white.opacity(kind == .regular ? Self.wash : 0), in: shape)
             .modifier(PillGlass(
-                kind: kind,
+                kind: .clear,
                 shape: shape,
                 cornerRadius: metrics.cornerRadius,
                 isNotch: placement == .notch,
                 samplesWindowContent: override.samplesWindowContent,
                 refraction: override.refraction ?? style.glassRefraction
             ))
+            .anchorPreference(key: HeaderPillBoundsKey.self, value: .bounds) { [$0] }
     }
 }
 
