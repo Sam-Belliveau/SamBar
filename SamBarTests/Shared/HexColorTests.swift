@@ -19,3 +19,12 @@ struct HexColorTests {
         #expect(HexColor.hex(HexColor.nsColor("not a color")) == "#00000000")
     }
 }
+
+@Suite("Font metrics")
+struct FontSpecTests {
+    @Test("Capitals sit slightly below the line box centre, so text is nudged up")
+    func opticalOffset() {
+        let offset = FontSpec(family: "", size: 14, weight: .bold).opticalCenterOffset
+        #expect(offset > 0 && offset < 2)
+    }
+}
