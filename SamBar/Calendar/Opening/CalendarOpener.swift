@@ -17,8 +17,7 @@ enum CalendarOpener {
             Logger.calendar.error("No URL to open event \(event.id, privacy: .private)")
             return
         }
-        let opened = NSWorkspace.shared.open(url)
-        Logger.calendar.info("Open event \(url.absoluteString, privacy: .public): \(opened)")
+        openInFront(url)
     }
 
     /// Calendar's link to an event. A repeating event's identifier names the
@@ -46,11 +45,39 @@ enum CalendarOpener {
         switch action {
         case .calendarApp:
             if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.iCal") {
-                NSWorkspace.shared.openApplication(at: url, configuration: .init())
+                NSWorkspace.shared.openApplication(at: url, configuration: frontConfiguration) { app, error in
+                    bringForward(app?.processIdentifier, opening: url, error: error)
+                }
             }
         case .googleCalendarWeb:
-            if let url = googleDayURL(.now) { NSWorkspace.shared.open(url) }
+            if let url = googleDayURL(.now) { openInFront(url) }
         }
+    }
+
+    /// The bar's panel never makes SamBar the active app, and macOS lets only
+    /// the active app bring another one forward, so an opened app would show
+    /// the event behind whatever is in front. Once it has opened, it is brought
+    /// forward through Accessibility instead, as when clicking an app's icon.
+    private static func openInFront(_ url: URL) {
+        NSWorkspace.shared.open(url, configuration: frontConfiguration) { app, error in
+            bringForward(app?.processIdentifier, opening: url, error: error)
+        }
+    }
+
+    private static var frontConfiguration: NSWorkspace.OpenConfiguration {
+        let configuration = NSWorkspace.OpenConfiguration()
+        configuration.activates = true
+        return configuration
+    }
+
+    nonisolated private static func bringForward(_ pid: pid_t?, opening url: URL, error: (any Error)?) {
+        if let error {
+            Logger.calendar.error("Couldn't open \(url.absoluteString, privacy: .public): \(error)")
+            return
+        }
+        Logger.calendar.notice("Opened \(url.absoluteString, privacy: .public)")
+        guard let pid else { return }
+        Task { @MainActor in WindowFocuser.focus(pid: pid, windowID: nil) }
     }
 
     private static func googleDayURL(_ date: Date) -> URL? {
