@@ -84,7 +84,8 @@ struct CalendarStrip: View {
             maxTitleWidth: style.maxEventTitleWidth,
             timeFont: style.strongFont,
             sidePadding: barMetrics.horizontalPadding,
-            stacksTime: style.stacksInnerPills
+            stacksTime: style.stacksInnerPills,
+            textInset: barMetrics.textInset
         )
     }
 }

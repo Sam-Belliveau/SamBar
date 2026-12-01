@@ -10,6 +10,10 @@ import SwiftUI
 /// and its corner radius is a fraction of the height that never changes padding.
 /// Changing the font size therefore resizes pills, windows and Rectangle's gaps
 /// together, and no setting can make content clip.
+///
+/// Text is treated like an icon: its capitals are grown equally in every
+/// direction until they are as tall as the band, and the normal padding goes
+/// around that. `textInset` is the amount each side grows.
 struct BarMetrics: Equatable, Sendable {
     let isNotch: Bool
     /// Tallest content in any pill; shorter content is centred against it.
@@ -22,6 +26,8 @@ struct BarMetrics: Equatable, Sendable {
     let spacing: CGFloat
     let cornerRadius: CGFloat
     let iconSize: CGFloat
+    /// Extra space beside text: half the band's height not covered by capitals.
+    let textInset: CGFloat
 
     var topPadding: CGFloat { verticalPadding }
     var bottomPadding: CGFloat { isNotch ? 0 : verticalPadding }
@@ -36,7 +42,8 @@ struct BarMetrics: Equatable, Sendable {
         verticalPadding: 3,
         spacing: 6,
         cornerRadius: 8,
-        iconSize: 17
+        iconSize: 17,
+        textInset: 3
     )
 }
 
@@ -53,7 +60,8 @@ extension BarMetrics {
             verticalPadding: style.verticalPadding,
             spacing: style.spacing,
             cornerRadius: style.cornerRoundness.clamped(to: 0...1) * height / 2,
-            iconSize: style.iconSize
+            iconSize: style.iconSize,
+            textInset: max(0, (content - style.strongFont.capHeight) / 2)
         )
     }
 }

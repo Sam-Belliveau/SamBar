@@ -43,7 +43,7 @@ final class StyleSettings: SingletonModel {
     @Attribute(originalName: "padding") var horizontalPadding = 6.0
     /// Space above content in a pill (and below it when floating; notch pills
     /// sit on the bezel).
-    var verticalPadding = 3.0
+    var verticalPadding = 6.0
 
     // MARK: Text
 
@@ -52,7 +52,7 @@ final class StyleSettings: SingletonModel {
     /// Desktop labels and event times.
     var strongWeightRaw = FontWeight.bold.rawValue
     /// Event titles.
-    var titleWeightRaw = FontWeight.semibold.rawValue
+    var titleWeightRaw = FontWeight.regular.rawValue
     /// Let the glass pick legible text colors for whatever is behind it.
     var usesAutomaticTextColor = true
     var primaryTextHex = "#F5F5F5FF"
@@ -123,7 +123,7 @@ extension StyleSettings {
         set { strongWeightRaw = newValue.rawValue }
     }
     var titleWeight: FontWeight {
-        get { FontWeight(rawValue: titleWeightRaw) ?? .semibold }
+        get { FontWeight(rawValue: titleWeightRaw) ?? .regular }
         set { titleWeightRaw = newValue.rawValue }
     }
     var iconStyle: AppIconStyle {

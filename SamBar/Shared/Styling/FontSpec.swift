@@ -47,6 +47,9 @@ struct FontSpec: Hashable, Sendable {
         return capCenterFromTop - lineCenterFromTop
     }
 
+    /// Height of the capital letters: the visible extent of most bar text.
+    var capHeight: CGFloat { nsFont.capHeight }
+
     /// Height of one line of text, as SwiftUI lays it out.
     var lineHeight: CGFloat {
         let font = nsFont

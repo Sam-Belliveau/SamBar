@@ -44,7 +44,7 @@ struct EventPill: View {
             mode: style.marqueeMode,
             speed: style.marqueeSpeed
         )
-        .barText(.secondary, font: style.titleFont)
+        .barText(.primary, font: style.titleFont)
     }
 
     private var time: some View {

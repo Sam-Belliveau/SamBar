@@ -7,13 +7,14 @@ struct EventPillMetricsTests {
     private let titleFont = FontSpec(family: "", size: 14, weight: .regular)
     private let timeFont = FontSpec(family: "", size: 14, weight: .bold)
 
-    private func metrics(maxTitle: CGFloat = 400, stacked: Bool = true) -> EventPillMetrics {
+    private func metrics(maxTitle: CGFloat = 400, stacked: Bool = true, inset: CGFloat = 0) -> EventPillMetrics {
         EventPillMetrics(
             titleFont: titleFont,
             maxTitleWidth: maxTitle,
             timeFont: timeFont,
             sidePadding: 6,
-            stacksTime: stacked
+            stacksTime: stacked,
+            textInset: inset
         )
     }
 
@@ -32,5 +33,12 @@ struct EventPillMetricsTests {
         let difference = metrics(stacked: true).eventWidth(title: "Gym", time: "1:25 PM")
             - metrics(stacked: false).eventWidth(title: "Gym", time: "1:25 PM")
         #expect(difference == 6)
+    }
+
+    @Test("Both texts in an event get the text inset on each side")
+    func textInset() {
+        let difference = metrics(inset: 4).eventWidth(title: "Gym", time: "1:25 PM")
+            - metrics(inset: 0).eventWidth(title: "Gym", time: "1:25 PM")
+        #expect(difference == 16)
     }
 }

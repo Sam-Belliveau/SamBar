@@ -23,7 +23,8 @@ struct BarMetricsTests {
             verticalPadding: 3,
             spacing: 6,
             cornerRadius: 8,
-            iconSize: 17
+            iconSize: 17,
+            textInset: 3
         )
     }
 }

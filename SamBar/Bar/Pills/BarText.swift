@@ -11,18 +11,22 @@ enum BarTextRole {
 /// With automatic color the text uses the hierarchical `.primary`/`.secondary`
 /// styles, which Liquid Glass adapts to stay legible over light or dark content.
 /// Text is shifted by its measured optical offset so the capitals, not the line
-/// box, centre against the icons beside them.
+/// box, centre against the icons beside them, and inset at its sides by the
+/// space it leaves above and below (`BarMetrics.textInset`) so it looks evenly
+/// padded on every edge.
 struct BarText: ViewModifier {
     let role: BarTextRole
     let font: FontSpec
 
     @Environment(StyleSettings.self) private var style
+    @Environment(\.barMetrics) private var metrics
 
     func body(content: Content) -> some View {
         content
             .font(font.font)
             .foregroundStyle(color)
             .offset(y: -font.opticalCenterOffset)
+            .padding(.horizontal, metrics.textInset)
     }
 
     private var color: AnyShapeStyle {
