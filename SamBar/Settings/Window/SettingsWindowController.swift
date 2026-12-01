@@ -8,6 +8,7 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
     private let makeContent: @MainActor () -> AnyView
     private let navigation = SettingsNavigation()
     private var window: NSWindow?
+    private var titleTracking: Task<Void, Never>?
 
     init(makeContent: @escaping @MainActor () -> AnyView) {
         self.makeContent = makeContent
@@ -29,14 +30,23 @@ final class SettingsWindowController: NSObject, NSWindowDelegate {
     private func makeWindow() -> NSWindow {
         let content = makeContent().environment(navigation)
         let window = NSWindow(contentViewController: NSHostingController(rootView: content))
-        window.title = "SamBar Settings"
-        window.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
+        // Settings windows can be closed and resized, but not minimized, zoomed
+        // or made full screen.
+        window.styleMask = [.titled, .closable, .resizable, .fullSizeContentView]
+        window.collectionBehavior.insert(.fullScreenNone)
+        window.standardWindowButton(.zoomButton)?.isEnabled = false
         window.toolbarStyle = .unified
         window.setContentSize(NSSize(width: 820, height: 600))
         window.isReleasedWhenClosed = false
         window.delegate = self
         window.center()
         window.setFrameAutosaveName("SamBarSettings")
+        // The window's title names the visible pane, as in System Settings.
+        titleTracking = ObservationTracking.track { [navigation] in
+            (navigation.selection ?? .application).title
+        } onChange: { [weak window] title in
+            window?.title = title
+        }
         return window
     }
 }

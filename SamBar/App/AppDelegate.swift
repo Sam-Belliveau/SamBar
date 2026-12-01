@@ -10,8 +10,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
         let services = AppServices()
         services.start()
+        NSApp.mainMenu = MainMenu.make(settingsTarget: self, settingsAction: #selector(openSettings))
         self.services = services
         Logger.app.info("SamBar started")
+    }
+
+    @objc
+    private func openSettings() {
+        services?.openSettings(nil)
     }
 
     /// Launching SamBar again (from Finder or Spotlight) opens its settings.

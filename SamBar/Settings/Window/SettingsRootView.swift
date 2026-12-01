@@ -17,10 +17,12 @@ struct SettingsRootView: View {
                 }
             }
             .navigationSplitViewColumnWidth(min: 190, ideal: 210, max: 260)
+            .toolbar(removing: .sidebarToggle)
         } detail: {
             detail(navigation.selection ?? .application)
                 // A fresh view per page, so collapsed groups reset when you come back.
                 .id(navigation.selection)
+                // The window's title names the visible pane.
                 .navigationTitle((navigation.selection ?? .application).title)
         }
         .frame(minWidth: 720, minHeight: 480)
