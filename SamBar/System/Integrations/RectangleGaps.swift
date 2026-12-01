@@ -5,15 +5,18 @@ import OSLog
 ///
 /// The bar is a plain overlay window, so macOS reserves no space for it. Instead
 /// Rectangle's gaps mirror the bar's own spacing: windows sit as far from the
-/// screen edges as the pills do, as far from each other as pills are apart, and
-/// the bottom edge additionally clears the bar.
+/// screen edges, from each other, and from the top of the bar as pills are apart.
+///
+/// Rectangle applies its window gap at screen edges as well as between windows,
+/// and adds the screen-edge gaps on top. So the window gap carries the spacing,
+/// the side and top edge gaps are zero, and the bottom edge gap is just the bar.
 enum RectangleGaps {
     struct Gaps: Equatable, Sendable {
         /// Between neighbouring windows.
         let window: Int
-        /// Top, left and right screen edges.
+        /// Extra gap at the top, left and right screen edges.
         let edge: Int
-        /// Bottom screen edge: the bar plus the edge gap.
+        /// Extra gap at the bottom screen edge: the bar's height.
         let bottom: Int
     }
 
@@ -27,12 +30,8 @@ enum RectangleGaps {
         Variant(bundleID: "com.knollsoft.Rectangle", appName: "Rectangle"),
     ]
 
-    static func gaps(barHeight: Double, edgePadding: Double, pillSpacing: Double) -> Gaps {
-        Gaps(
-            window: Int(pillSpacing.rounded()),
-            edge: Int(edgePadding.rounded()),
-            bottom: Int((barHeight + edgePadding).rounded())
-        )
+    static func gaps(barHeight: Double, spacing: Double) -> Gaps {
+        Gaps(window: Int(spacing.rounded()), edge: 0, bottom: Int(barHeight.rounded(.up)))
     }
 
     /// Writes `gaps` to every installed variant whose values differ, then relaunches it.
