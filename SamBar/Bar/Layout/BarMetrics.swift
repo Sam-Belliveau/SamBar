@@ -4,30 +4,34 @@ import SwiftUI
 /// The bar's geometry, derived from `StyleSettings` rather than stored.
 ///
 /// A pill is as tall as its tallest content (an icon or a line of text) plus
-/// `padding`; its corner radius is a fraction of that height; and its side
-/// padding grows just enough to keep content clear of the rounded corners.
+/// padding above and below; its corner radius is a fraction of that height; and
+/// its side padding grows just enough to keep content clear of the rounded corners.
+///
+/// Notch pills use half the padding above the content and none below, since
+/// they grow out of the bezel; floating pills use the full padding on all sides.
 /// Changing the font size therefore resizes pills, windows and Rectangle's gaps
 /// together, and no setting can make content clip.
 struct BarMetrics: Equatable, Sendable {
     let isNotch: Bool
     /// Tallest content in any pill; shorter content is centred against it.
     let contentHeight: CGFloat
-    /// `StyleSettings.padding`: above content, below it when floating, and between items.
+    /// `StyleSettings.padding`: at the sides, between items, and above and below floating content.
     let padding: CGFloat
     /// `StyleSettings.spacing`: around every pill.
     let spacing: CGFloat
     let cornerRadius: CGFloat
     let iconSize: CGFloat
 
+    var topPadding: CGFloat { isNotch ? padding / 2 : padding }
     var bottomPadding: CGFloat { isNotch ? 0 : padding }
-    var pillHeight: CGFloat { padding + contentHeight + bottomPadding }
+    var pillHeight: CGFloat { topPadding + contentHeight + bottomPadding }
     /// Floating pills sit `spacing` above the screen edge, like every other gap.
     var windowHeight: CGFloat { pillHeight + (isNotch ? 0 : spacing) }
 
     /// Space between a pill's side and its content: the padding, plus whatever
     /// the rounded corner needs so the content's corners stay inside the shape.
     var horizontalPadding: CGFloat {
-        padding + Self.cornerClearance(radius: cornerRadius, verticalInset: padding)
+        padding + Self.cornerClearance(radius: cornerRadius, verticalInset: topPadding)
     }
 
     static let placeholder = Self(
@@ -48,7 +52,7 @@ extension BarMetrics {
     init(style: StyleSettings) {
         let content = max(style.iconSize, style.strongFont.lineHeight, style.regularFont.lineHeight)
         let isNotch = style.placement == .notch
-        let height = style.padding + content + (isNotch ? 0 : style.padding)
+        let height = isNotch ? style.padding / 2 + content : style.padding * 2 + content
         self.init(
             isNotch: isNotch,
             contentHeight: content,

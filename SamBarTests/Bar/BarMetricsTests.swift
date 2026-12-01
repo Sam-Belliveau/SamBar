@@ -24,12 +24,13 @@ struct BarMetricsTests {
         #expect(abs(distance - radius) < 0.0001)
     }
 
-    @Test("Notch pills sit on the bezel; floating pills add padding below and spacing under")
+    @Test("Notch pills use half the padding above and none below; floating pills pad both and lift")
     func heights() {
         let notch = metrics(isNotch: true)
         let floating = metrics(isNotch: false)
-        #expect(notch.pillHeight == 20)
-        #expect(notch.windowHeight == 20)
+        #expect(notch.topPadding == 1.5)
+        #expect(notch.pillHeight == 18.5)
+        #expect(notch.windowHeight == 18.5)
         #expect(floating.pillHeight == 23)
         #expect(floating.windowHeight == 29)
     }

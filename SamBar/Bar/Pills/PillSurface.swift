@@ -60,14 +60,15 @@ struct InnerPillSurface: ViewModifier {
 
 /// Centres content in a band as tall as the tallest content, so text lines up
 /// with icons, then adds the padding above (and below, when floating). In notch
-/// placement content sits directly on the bezel. The result is pill height.
+/// placement there is half the padding above and content sits directly on the
+/// bezel. The result is pill height.
 private struct PillBand: ViewModifier {
     @Environment(\.barMetrics) private var metrics
 
     func body(content: Content) -> some View {
         content
             .frame(height: metrics.contentHeight)
-            .padding(.top, metrics.padding)
+            .padding(.top, metrics.topPadding)
             .padding(.bottom, metrics.bottomPadding)
     }
 }

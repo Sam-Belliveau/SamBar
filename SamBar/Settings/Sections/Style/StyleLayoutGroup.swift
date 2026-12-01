@@ -10,7 +10,8 @@ struct StyleLayoutGroup: View {
             "Layout",
             systemImage: "square.dashed",
             footer: "Spacing surrounds every pill: between pills, at the screen's edges, and between "
-                + "windows and the bar. Padding surrounds the content inside a pill. "
+                + "windows and the bar. Padding surrounds the content inside a pill; notch pills use "
+                + "half of it above the content and none below, where they meet the screen edge. "
                 + "The bar's height follows from the text size and padding."
         ) {
             SettingsSlider(
