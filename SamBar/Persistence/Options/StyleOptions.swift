@@ -8,7 +8,7 @@ enum PillPlacement: String, Codable, CaseIterable, Identifiable, Sendable {
     var id: Self { self }
     var title: String {
         switch self {
-        case .notch: "Notch (from bottom edge)"
+        case .notch: "Notch"
         case .floating: "Floating"
         }
     }
@@ -25,9 +25,25 @@ enum PillMaterial: String, Codable, CaseIterable, Identifiable, Sendable {
     var title: String {
         switch self {
         case .glass: "Liquid Glass"
-        case .clearGlass: "Clear Liquid Glass"
-        case .frosted: "Frosted Blur"
-        case .solid: "Solid Color"
+        case .clearGlass: "Clear Glass"
+        case .frosted: "Frosted"
+        case .solid: "Solid"
+        }
+    }
+}
+
+/// Whether the bar's glass and text render light or dark.
+enum BarAppearance: String, Codable, CaseIterable, Identifiable, Sendable {
+    case automatic
+    case light
+    case dark
+
+    var id: Self { self }
+    var title: String {
+        switch self {
+        case .automatic: "Match System"
+        case .light: "Light"
+        case .dark: "Dark"
         }
     }
 }

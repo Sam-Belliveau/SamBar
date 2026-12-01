@@ -1,44 +1,32 @@
 import Foundation
 import SwiftData
 
-/// How the desktops half of the bar is drawn.
+/// What the desktops half of the bar shows. How it looks lives in `StyleSettings`.
 @Model
 final class DesktopSettings: SingletonModel {
     var createdAt = Date.now
     var tieBreaker = UUID().uuidString
 
-    // MARK: Label
-
-    var labelStyle = DesktopLabelStyle.shortcut
-    var fontFamily = ""
-    var fontSize = 14.0
-    var fontWeight = FontWeight.bold
-
-    // MARK: App icons
-
-    /// Icon edge length as a multiple of the font size, so icons scale with text.
-    var iconScale = 1.2
-    var iconSpacing = 4.0
-    var iconStyle = AppIconStyle.color
-    var iconOrder = AppIconOrder.recentlyUsed
+    var labelStyleRaw = DesktopLabelStyle.shortcut.rawValue
+    var showsEmptyDesktops = true
+    var iconOrderRaw = AppIconOrder.recentlyUsed.rawValue
     /// Icons shown before the rest collapse into "⋯" (which expands on hover).
     var collapsedIconCount = 4
-
-    // MARK: Badges & visibility
-
     var showsVisitingBadge = true
-    var visitingBadgeHex = "#FF453AFF"
-    var showsEmptyDesktops = true
 
     init() {}
 }
 
+/// Typed access to options stored as raw strings. Persisting the raw value
+/// (instead of the enum) lets schema migrations add options safely: a missing
+/// or unrecognised value reads as the default rather than failing to decode.
 extension DesktopSettings {
-    var labelFont: FontSpec {
-        FontSpec(family: fontFamily, size: fontSize, weight: fontWeight)
+    var labelStyle: DesktopLabelStyle {
+        get { DesktopLabelStyle(rawValue: labelStyleRaw) ?? .shortcut }
+        set { labelStyleRaw = newValue.rawValue }
     }
-
-    var iconSize: Double {
-        (fontSize * iconScale).rounded()
+    var iconOrder: AppIconOrder {
+        get { AppIconOrder(rawValue: iconOrderRaw) ?? .recentlyUsed }
+        set { iconOrderRaw = newValue.rawValue }
     }
 }

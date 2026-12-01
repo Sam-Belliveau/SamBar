@@ -9,7 +9,7 @@ final class GeneralSettings: SingletonModel {
 
     // MARK: Desktop assignments
 
-    var assignmentSyncMode = AssignmentSyncMode.automatic
+    var assignmentSyncModeRaw = AssignmentSyncMode.automatic.rawValue
     /// Set once the existing macOS assignments have been imported, so an empty
     /// SamBar table never overwrites them.
     var hasImportedSystemAssignments = false
@@ -26,4 +26,14 @@ final class GeneralSettings: SingletonModel {
     var windowScanInterval = 1.0
 
     init() {}
+}
+
+/// Typed access to options stored as raw strings. Persisting the raw value
+/// (instead of the enum) lets schema migrations add options safely: a missing
+/// or unrecognised value reads as the default rather than failing to decode.
+extension GeneralSettings {
+    var assignmentSyncMode: AssignmentSyncMode {
+        get { AssignmentSyncMode(rawValue: assignmentSyncModeRaw) ?? .automatic }
+        set { assignmentSyncModeRaw = newValue.rawValue }
+    }
 }

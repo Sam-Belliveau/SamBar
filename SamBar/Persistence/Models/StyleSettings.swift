@@ -1,51 +1,133 @@
-import Foundation
+import AppKit
 import SwiftData
 
-/// Geometry and surfaces shared by every pill in the bar.
+/// Every visual decision in the bar: surface, geometry, text, icons and
+/// calendar title presentation. Pages other than Style hold behaviour only.
+///
+/// Geometry is deliberately two numbers: `spacing` outside pills and `padding`
+/// inside them. Everything else (height, corner clearance, Rectangle's gaps)
+/// is derived from these by `BarMetrics`.
 @Model
 final class StyleSettings: SingletonModel {
     var createdAt = Date.now
     var tieBreaker = UUID().uuidString
 
-    // MARK: Surface
+    // MARK: Appearance
 
-    var placement = PillPlacement.notch
-    var material = PillMaterial.clearGlass
-    var tintHex = "#00000099"
-    var activeTintHex = "#000000B3"
-    /// Draw the desktop label and event time as their own pill inside the outer one.
-    var stacksInnerPills = true
-    /// Fill of those inner pills.
-    var innerTintHex = "#000000B3"
-
-    // MARK: Geometry
-
-    /// Space above the pill content (and below it, when floating). Together with
-    /// the font and icon size this sets the bar's height; see `BarMetrics`.
-    var verticalPadding = 3.0
+    var placementRaw = PillPlacement.notch.rawValue
+    var materialRaw = PillMaterial.clearGlass.rawValue
+    var appearanceRaw = BarAppearance.dark.rawValue
+    /// Tint laid over the material; its opacity sets the tint strength.
+    var tintHex = "#00000000"
     /// Corner radius as a fraction of half the pill height: 1 is a full capsule.
     var cornerRoundness = 0.8
-    /// Distance from the left and right screen edges to the first and last pill.
-    var edgePadding = 4.0
-    /// Floating placement only: distance from the bottom screen edge.
-    var floatingLift = 4.0
-    /// Gap between neighbouring pills.
-    var pillSpacing = 8.0
-    /// Space between a pill's edge and its content.
-    var pillPadding = 10.0
-    /// Notch placement only: gap between the content and the bottom screen edge.
-    /// The bottom of a display is usually black bezel, so content can sit low
-    /// instead of being centred.
-    var notchContentInset = 1.0
+
+    // MARK: Layout
+
+    /// Space around every pill: between pills, to the screen's side edges, to the
+    /// bottom edge when floating, and between Rectangle's windows and the bar.
+    var spacing = 6.0
+    /// Space between a pill's edge and its content, on every side (except the
+    /// bottom in notch placement, where content sits on the bezel).
+    var padding = 3.0
+
+    // MARK: Text
+
+    var fontFamily = ""
+    var fontSize = 14.0
+    /// Desktop labels and event times.
+    var strongWeightRaw = FontWeight.bold.rawValue
+    /// Event titles.
+    var regularWeightRaw = FontWeight.regular.rawValue
+    /// Let the glass pick legible text colors for whatever is behind it.
+    var usesAutomaticTextColor = true
+    var primaryTextHex = "#F5F5F5FF"
+    var secondaryTextHex = "#D0D0D0F0"
+
+    // MARK: Icons
+
+    /// Icon edge length as a fraction of the font size, so icons scale with text.
+    var iconScale = 1.25
+    var iconStyleRaw = AppIconStyle.color.rawValue
+
+    // MARK: Calendar events
+
+    /// Event titles take the width of their text up to this; longer titles scroll.
+    var maxEventTitleWidth = 160.0
+    var marqueeModeRaw = MarqueeMode.always.rawValue
+    /// Points per second.
+    var marqueeSpeed = 30.0
 
     // MARK: Advanced
 
+    /// Draw the desktop label and event time as their own pill inside the outer one.
+    var stacksInnerPills = true
+    var innerTintHex = "#0000004D"
     var borderWidth = 1.0
-    var borderHex = "#FFFFFF24"
-    var activeBorderHex = "#FFFFFFA6"
-    var primaryTextHex = "#F0F0F0FF"
-    var secondaryTextHex = "#C8C8C8F0"
-    var animationDuration = 0.25
+    var borderHex = "#FFFFFF00"
+    var activeBorderHex = "#FFFFFFB3"
+    var badgeHex = "#FF453AFF"
+    var animationDuration = 0.3
 
     init() {}
+}
+
+extension StyleSettings {
+    var strongFont: FontSpec {
+        FontSpec(family: fontFamily, size: fontSize, weight: strongWeight)
+    }
+
+    var regularFont: FontSpec {
+        FontSpec(family: fontFamily, size: fontSize, weight: regularWeight)
+    }
+
+    var iconSize: Double {
+        (fontSize * iconScale).rounded()
+    }
+}
+
+/// Typed access to options stored as raw strings. Persisting the raw value
+/// (instead of the enum) lets schema migrations add options safely: a missing
+/// or unrecognised value reads as the default rather than failing to decode.
+extension StyleSettings {
+    var placement: PillPlacement {
+        get { PillPlacement(rawValue: placementRaw) ?? .notch }
+        set { placementRaw = newValue.rawValue }
+    }
+    var appearance: BarAppearance {
+        get { BarAppearance(rawValue: appearanceRaw) ?? .dark }
+        set { appearanceRaw = newValue.rawValue }
+    }
+
+    var material: PillMaterial {
+        get { PillMaterial(rawValue: materialRaw) ?? .clearGlass }
+        set { materialRaw = newValue.rawValue }
+    }
+    var strongWeight: FontWeight {
+        get { FontWeight(rawValue: strongWeightRaw) ?? .bold }
+        set { strongWeightRaw = newValue.rawValue }
+    }
+    var regularWeight: FontWeight {
+        get { FontWeight(rawValue: regularWeightRaw) ?? .regular }
+        set { regularWeightRaw = newValue.rawValue }
+    }
+    var iconStyle: AppIconStyle {
+        get { AppIconStyle(rawValue: iconStyleRaw) ?? .color }
+        set { iconStyleRaw = newValue.rawValue }
+    }
+    var marqueeMode: MarqueeMode {
+        get { MarqueeMode(rawValue: marqueeModeRaw) ?? .always }
+        set { marqueeModeRaw = newValue.rawValue }
+    }
+}
+
+extension BarAppearance {
+    /// The AppKit appearance for the bar windows; `nil` follows the system.
+    var nsAppearance: NSAppearance? {
+        switch self {
+        case .automatic: nil
+        case .light: NSAppearance(named: .aqua)
+        case .dark: NSAppearance(named: .darkAqua)
+        }
+    }
 }
