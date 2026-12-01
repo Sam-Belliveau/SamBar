@@ -19,6 +19,8 @@ struct CalendarEvent: Sendable, Hashable, Identifiable {
     let provider: CalendarProvider
     /// Google's web page for the event, when known.
     let webURL: URL?
+    /// One occurrence of a repeating event; `id` is then shared by every occurrence.
+    var isRecurring = false
 
     func isInProgress(at now: Date) -> Bool { start <= now && now < end }
     func hasEnded(at now: Date) -> Bool { end <= now }

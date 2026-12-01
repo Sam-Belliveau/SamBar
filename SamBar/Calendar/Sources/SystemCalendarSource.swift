@@ -46,7 +46,8 @@ actor SystemCalendarSource: CalendarSource {
                 isAllDay: event.isAllDay,
                 calendarID: event.calendar?.calendarIdentifier ?? "",
                 provider: .system,
-                webURL: nil
+                webURL: nil,
+                isRecurring: event.hasRecurrenceRules
             )
         }
     }
