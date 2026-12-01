@@ -25,7 +25,7 @@ struct StylePreview: View {
         }
         .environment(
             \.pillStyleOverride,
-            PillStyleOverride(placement: placement, material: material)
+            PillStyleOverride(placement: placement, material: material, samplesWindowContent: true)
         )
         .environment(\.barMetrics, metrics)
         .environment(\.barActions, BarActions())

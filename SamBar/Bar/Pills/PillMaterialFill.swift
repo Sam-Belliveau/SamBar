@@ -1,32 +1,41 @@
 import AppKit
 import SwiftUI
 
-/// The surface under a pill: Apple's Liquid Glass (regular or clear) or a solid
+/// The surface under a pill: layered Liquid Glass (regular or clear) or a solid
 /// color. Shared with the settings previews, so what you pick is what you get.
 ///
-/// `dimming` darkens or colors the pill the way Apple recommends: as a layer
-/// *beneath* the glass, which the glass then refracts. (Glass's own `tint` is an
-/// emphasis color that the glass lightens, so it can't darken.) Clear glass
+/// `dimming` is a wash laid over the glass, under the content; clear glass
 /// without one gets Apple's suggested 35% black, since it is meant for busy
 /// backgrounds where text would otherwise be hard to read.
 struct PillMaterialFill<FillShape: Shape>: ViewModifier {
     let material: PillMaterial
     let dimmingHex: String
     let shape: FillShape
+    let cornerRadius: CGFloat
+    let isNotch: Bool
+    var samplesWindowContent = false
 
     func body(content: Content) -> some View {
         switch material {
         case .glass:
             content
-                .glassEffect(.regular.interactive(), in: shape)
                 .background(dimming, in: shape)
+                .background { glass(.regular) }
         case .clearGlass:
             content
-                .glassEffect(.clear.interactive(), in: shape)
                 .background(hasDimming ? dimming : Color.black.opacity(0.35), in: shape)
+                .background { glass(.clear) }
         case .solid:
             content.background(solidColor, in: shape)
         }
+    }
+
+    /// The glass view rounds all four corners, so a notch pill's glass extends
+    /// below the screen edge, where the window cuts its bottom corners off.
+    private func glass(_ kind: LayeredGlass.Kind) -> some View {
+        LayeredGlass(kind: kind, cornerRadius: cornerRadius, samplesWindowContent: samplesWindowContent)
+            .id(kind)
+            .padding(.bottom, isNotch ? -cornerRadius : 0)
     }
 
     private var dimming: Color { HexColor.color(dimmingHex) }

@@ -61,7 +61,7 @@ struct MaterialLabView: View {
                     SampleDesktopPill()
                         .environment(
                             \.pillStyleOverride,
-                            PillStyleOverride(material: material)
+                            PillStyleOverride(material: material, samplesWindowContent: true)
                         )
                         .environment(\.barMetrics, metrics(scale: scale))
                         .barColorScheme()

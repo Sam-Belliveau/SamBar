@@ -21,7 +21,10 @@ final class StyleSettings: SingletonModel {
     /// black to darken glass over bright content.
     @Attribute(originalName: "tintHex") var dimmingHex = "#00000000"
     /// Fill laid on the glass of the active desktop and of imminent events.
-    var activeFillHex = "#FFFFFF1F"
+    var activeFillHex = "#FFFFFF14"
+    /// Strength of the lit edge and glow on every pill; highlighted pills get
+    /// more. 1 is the standard sheen, 0 turns it off.
+    var edgeHighlight = 1.0
     /// Corner radius as a fraction of half the pill height: 1 is a full capsule.
     var cornerRoundness = 0.7
 
@@ -72,9 +75,6 @@ final class StyleSettings: SingletonModel {
     /// Draw the desktop label and event time as their own pill inside the outer one.
     var stacksInnerPills = true
     var innerTintHex = "#0000001A"
-    var borderWidth = 1.0
-    var borderHex = "#FFFFFF2E"
-    var activeBorderHex = "#FFFFFFB3"
     var badgeHex = "#FF453AFF"
     var animationDuration = 0.3
 

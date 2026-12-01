@@ -12,7 +12,7 @@ struct PillEdges: OptionSet, Sendable {
 }
 
 /// Draws content as a pill: side padding and height from `BarMetrics`, material
-/// and outline from `StyleSettings`. Every island in the bar goes through here.
+/// and sheen from `StyleSettings`. Every island in the bar goes through here.
 ///
 /// Children of a pill are full pill height: inner pills fill it, and everything
 /// else is wrapped in `pillBand()`, which places it in the content band. That
@@ -25,6 +25,8 @@ struct PillSurface: ViewModifier {
     @Environment(StyleSettings.self) private var style
     @Environment(\.barMetrics) private var metrics
     @Environment(\.pillStyleOverride) private var override
+    @Environment(\.colorSchemeContrast) private var contrast
+    @GestureState private var isPressed = false
 
     func body(content: Content) -> some View {
         let placement = override.placement ?? style.placement
@@ -40,12 +42,26 @@ struct PillSurface: ViewModifier {
             .modifier(PillMaterialFill(
                 material: override.material ?? style.material,
                 dimmingHex: style.dimmingHex,
-                shape: shape
+                shape: shape,
+                cornerRadius: metrics.cornerRadius,
+                isNotch: placement == .notch,
+                samplesWindowContent: override.samplesWindowContent
             ))
-            // Outside the glass: glass softens its own edge, which would eat a
-            // 1 pt outline on non-Retina displays.
-            .overlay { PillOutline(shape: shape, isHighlighted: isHighlighted) }
+            // Above the glass, so the lit edge isn't softened by the glass's own edge.
+            .overlay {
+                PillSheen(shape: shape, isNotch: placement == .notch, strength: sheenStrength)
+            }
+            // A pressed pill dims slightly: custom buttons need a press state.
+            .brightness(isPressed ? -0.08 : 0)
+            .simultaneousGesture(
+                DragGesture(minimumDistance: 0).updating($isPressed) { _, pressed, _ in pressed = true }
+            )
             .contentShape(shape)
+    }
+
+    /// Highlighted pills are lit more strongly; Increase Contrast lights every edge more.
+    private var sheenStrength: Double {
+        style.edgeHighlight * (isHighlighted ? 1.8 : 1) * (contrast == .increased ? 1.5 : 1)
     }
 }
 
@@ -60,12 +76,20 @@ struct InnerPillSurface: ViewModifier {
     @Environment(\.pillStyleOverride) private var override
 
     func body(content: Content) -> some View {
-        let shape = PillShape(placement: override.placement ?? style.placement, cornerRadius: metrics.cornerRadius)
+        let placement = override.placement ?? style.placement
+        let shape = PillShape(placement: placement, cornerRadius: metrics.cornerRadius)
         content
             .padding(.horizontal, metrics.horizontalPadding)
             .pillBand()
             .background(HexColor.color(style.innerTintHex), in: shape)
-            .overlay { PillOutline(shape: shape, isHighlighted: isHighlighted) }
+            // A fainter edge than the outer pill's, so the inner pill reads as set into it.
+            .overlay {
+                PillSheen(
+                    shape: shape,
+                    isNotch: placement == .notch,
+                    strength: style.edgeHighlight * (isHighlighted ? 1.2 : 0.6)
+                )
+            }
     }
 }
 
@@ -80,37 +104,6 @@ private struct PillBand: ViewModifier {
             .frame(height: metrics.contentHeight)
             .padding(.top, metrics.topPadding)
             .padding(.bottom, metrics.bottomPadding)
-    }
-}
-
-/// The outline: brighter when highlighted, and fully opaque with Increase
-/// Contrast. A notch pill grows out of the screen edge, so its outline runs up
-/// the sides and over the top only.
-private struct PillOutline: View {
-    let shape: PillShape
-    let isHighlighted: Bool
-
-    @Environment(StyleSettings.self) private var style
-    @Environment(\.pillStyleOverride) private var override
-    @Environment(\.colorSchemeContrast) private var contrast
-
-    var body: some View {
-        let width = max(style.borderWidth, contrast == .increased ? 1 : 0)
-        let isNotch = (override.placement ?? style.placement) == .notch
-        shape
-            .strokeBorder(outlineColor, lineWidth: width)
-            .mask {
-                VStack(spacing: 0) {
-                    Rectangle()
-                    Color.clear.frame(height: isNotch ? width : 0)
-                }
-            }
-    }
-
-    private var outlineColor: Color {
-        let color = HexColor.nsColor(isHighlighted ? style.activeBorderHex : style.borderHex)
-        let opaque = contrast == .increased && color.alphaComponent > 0
-        return Color(nsColor: opaque ? color.withAlphaComponent(1) : color)
     }
 }
 

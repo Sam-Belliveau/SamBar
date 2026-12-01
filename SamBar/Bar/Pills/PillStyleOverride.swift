@@ -5,6 +5,8 @@ import SwiftUI
 struct PillStyleOverride: Sendable {
     var placement: PillPlacement?
     var material: PillMaterial?
+    /// Previews draw their own backdrop, which their glass must sample.
+    var samplesWindowContent = false
 }
 
 extension EnvironmentValues {

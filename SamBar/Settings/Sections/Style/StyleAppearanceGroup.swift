@@ -23,14 +23,13 @@ struct StyleAppearanceGroup: View {
             ) { StylePreview(placement: style.placement, material: $0) }
             SettingsColorRow(title: "Dimming", icon: "circle.lefthalf.filled", hex: $style.dimmingHex)
             SettingsColorRow(title: "Active fill", icon: "capsule.fill", hex: $style.activeFillHex)
-            SettingsColorRow(title: "Active outline", icon: .glyph(.outline), hex: $style.activeBorderHex)
-            SettingsColorRow(title: "Inactive outline", icon: "capsule", hex: $style.borderHex)
             SettingsSlider(
-                title: "Outline width",
-                icon: "lineweight",
-                value: $style.borderWidth,
-                range: 0...3,
-                step: 0.5
+                title: "Edge highlight",
+                icon: .glyph(.outline),
+                value: $style.edgeHighlight,
+                range: 0...2,
+                step: 0.05,
+                unit: .percent
             )
             SettingsSlider(
                 title: "Corner roundness",
