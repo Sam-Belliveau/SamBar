@@ -72,7 +72,7 @@ struct StylePreview: View {
 }
 
 /// Desktop 1 with three familiar apps, one of them visiting, drawn by `DesktopPill`.
-private struct SampleDesktopPill: View {
+struct SampleDesktopPill: View {
     var body: some View {
         DesktopPill(desktop: Self.desktop, name: "", isExpanded: false) { _ in }
             .fixedSize()

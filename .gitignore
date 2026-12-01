@@ -14,3 +14,6 @@ Configuration/Local.xcconfig
 
 # macOS
 .DS_Store
+
+# Local design references (paraphrased Apple HIG notes; not redistributed)
+Design/HIG/

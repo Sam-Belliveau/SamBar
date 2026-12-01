@@ -8,6 +8,8 @@ struct BarActions {
     var openEvent: @MainActor (CalendarEvent) -> Void = { _ in }
     var openCalendar: @MainActor () -> Void = {}
     var openSettings: @MainActor (SettingsSection?) -> Void = { _ in }
+    /// Debug builds only: the material comparison window.
+    var openMaterialLab: @MainActor () -> Void = {}
 }
 
 extension EnvironmentValues {

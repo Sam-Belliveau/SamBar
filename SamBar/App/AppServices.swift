@@ -55,6 +55,12 @@ final class AppServices {
         bars.start()
     }
 
+    #if DEBUG
+    func showMaterialLab() {
+        MaterialLab.show(content: MaterialLabView().modifier(SamBarEnvironment(services: self)))
+    }
+    #endif
+
     func openSettings(_ section: SettingsSection?) {
         settingsWindow.show(section)
     }
@@ -65,7 +71,12 @@ final class AppServices {
             focusApp: { [navigator] app, desktop in Task { await navigator.focus(app, on: desktop) } },
             openEvent: { [store] event in CalendarOpener.open(event, action: store.calendar.clickAction) },
             openCalendar: { [store] in CalendarOpener.openCalendar(action: store.calendar.clickAction) },
-            openSettings: { [weak self] section in self?.openSettings(section) }
+            openSettings: { [weak self] section in self?.openSettings(section) },
+            openMaterialLab: { [weak self] in
+                #if DEBUG
+                self?.showMaterialLab()
+                #endif
+            }
         )
     }
 
