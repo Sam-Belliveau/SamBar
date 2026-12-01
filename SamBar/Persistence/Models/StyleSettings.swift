@@ -15,23 +15,12 @@ final class StyleSettings: SingletonModel {
     // MARK: Appearance
 
     var placementRaw = PillPlacement.notch.rawValue
-    var materialRaw = PillMaterial.clearGlass.rawValue
-    var appearanceRaw = BarAppearance.dark.rawValue
+    var materialRaw = PillMaterial.glass.rawValue
+    var appearanceRaw = BarAppearance.automatic.rawValue
     /// Tint laid over the material; its opacity sets the tint strength.
     var tintHex = "#00000000"
     /// Corner radius as a fraction of half the pill height: 1 is a full capsule.
     var cornerRoundness = 0.8
-
-    // MARK: SamBar Glass
-
-    /// 0…1: how strongly a pill's rim bends what is behind it.
-    var glassRefraction = 0.6
-    /// Blur radius of the glass, in points.
-    var glassFrost = 1.5
-    /// 0…1: brightness of the specular rim.
-    var glassHighlight = 0.45
-    /// 0…1: colour separation at the rim.
-    var glassDispersion = 0.25
 
     // MARK: Layout
 
@@ -76,7 +65,7 @@ final class StyleSettings: SingletonModel {
 
     /// Draw the desktop label and event time as their own pill inside the outer one.
     var stacksInnerPills = true
-    var innerTintHex = "#0000004D"
+    var innerTintHex = "#0000001A"
     var borderWidth = 1.0
     var borderHex = "#FFFFFF00"
     var activeBorderHex = "#FFFFFFB3"
@@ -105,12 +94,12 @@ extension StyleSettings {
         set { placementRaw = newValue.rawValue }
     }
     var appearance: BarAppearance {
-        get { BarAppearance(rawValue: appearanceRaw) ?? .dark }
+        get { BarAppearance(rawValue: appearanceRaw) ?? .automatic }
         set { appearanceRaw = newValue.rawValue }
     }
 
     var material: PillMaterial {
-        get { PillMaterial(rawValue: materialRaw) ?? .clearGlass }
+        get { PillMaterial(rawValue: materialRaw) ?? .glass }
         set { materialRaw = newValue.rawValue }
     }
     var strongWeight: FontWeight {

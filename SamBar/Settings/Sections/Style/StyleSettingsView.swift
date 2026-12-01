@@ -6,7 +6,6 @@ struct StyleSettingsView: View {
     var body: some View {
         SettingsPage {
             StyleAppearanceGroup()
-            StyleGlassGroup()
             StyleLayoutGroup()
             StyleTextGroup()
             StyleIconsGroup()

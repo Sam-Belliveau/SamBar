@@ -1,48 +1,39 @@
 import SwiftUI
 
-/// What SamBar Glass needs to know about a pill's outline.
-struct GlassGeometry: Sendable {
-    let cornerRadius: CGFloat
-    let isNotch: Bool
-}
-
-/// The surface under a pill: SamBar's shader glass, Apple's Liquid Glass, or a
-/// blur or solid color. Shared with the settings previews, so what you pick is
-/// what you get.
+/// The surface under a pill, always a system material: Apple's Liquid Glass
+/// (regular or clear), the classic ultra-thin or thin blur, or a solid color.
+/// Shared with the settings previews, so what you pick is what you get.
+///
+/// The glass is left untouched unless a tint with some opacity is chosen: even a
+/// fully clear tint switches Liquid Glass to its tinted variant.
 struct PillMaterialFill<FillShape: Shape>: ViewModifier {
     let material: PillMaterial
     let tint: Color
+    let tintOpacity: Double
     let shape: FillShape
-    let geometry: GlassGeometry
-
-    @Environment(\.backdropFeed) private var feed
 
     func body(content: Content) -> some View {
         switch material {
-        case .samBarGlass:
-            if let feed, let image = feed.image {
-                content.background {
-                    SamBarGlassSurface(
-                        feed: feed,
-                        image: image,
-                        cornerRadius: geometry.cornerRadius,
-                        isNotch: geometry.isNotch
-                    )
-                }
-            } else {
-                // No capture yet (or no permission): Apple's glass stands in.
-                content.glassEffect(.regular.tint(tint).interactive(), in: shape)
-            }
         case .glass:
-            content.glassEffect(.regular.tint(tint).interactive(), in: shape)
+            content.glassEffect(tinted(.regular), in: shape)
         case .clearGlass:
-            content.glassEffect(.clear.tint(tint).interactive(), in: shape)
-        case .frosted:
-            content
-                .background(tint, in: shape)
-                .background(.ultraThinMaterial, in: shape)
+            content.glassEffect(tinted(.clear), in: shape)
+        case .ultraThin:
+            content.background(tintLayer, in: shape).background(.ultraThinMaterial, in: shape)
+        case .thin:
+            content.background(tintLayer, in: shape).background(.thinMaterial, in: shape)
         case .solid:
             content.background(tint.opacity(1), in: shape)
         }
+    }
+
+    private var hasTint: Bool { tintOpacity > 0.001 }
+
+    private func tinted(_ glass: Glass) -> Glass {
+        hasTint ? glass.tint(tint) : glass
+    }
+
+    private var tintLayer: Color {
+        hasTint ? tint : .clear
     }
 }

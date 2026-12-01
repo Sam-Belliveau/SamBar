@@ -30,13 +30,6 @@ struct ApplicationSettingsView: View {
                     isGranted: permissions.hasCalendarAccess,
                     grant: { Task { await permissions.requestCalendarAccess() } }
                 )
-                PermissionRow(
-                    title: "Screen Recording",
-                    systemImage: "rectangle.dashed.badge.record",
-                    explanation: "Only for SamBar Glass, which refracts what is behind the bar.",
-                    isGranted: permissions.hasScreenCapture,
-                    grant: ScreenCapturePermission.request
-                )
             }
             SettingsGroup("Window Manager", systemImage: "rectangle.split.2x1") {
                 Toggle(isOn: $general.managesRectangleGaps) {

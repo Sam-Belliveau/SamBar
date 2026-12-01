@@ -1,15 +1,14 @@
 import SwiftUI
 
 /// A real desktop pill — the same views the bar draws — over the bottom of the
-/// user's wallpaper, with a chosen placement and material. The wallpaper also
-/// feeds SamBar Glass, so its preview runs the actual shader.
+/// user's wallpaper, with a chosen placement and material.
 struct StylePreview: View {
     let placement: PillPlacement
     let material: PillMaterial
 
     @Environment(StyleSettings.self) private var style
-    @State private var feed = BackdropFeed()
     @State private var wallpaper: CGImage?
+    @State private var backdropImage: CGImage?
 
     var body: some View {
         let metrics = BarMetrics(style: style, placement: placement)
@@ -20,13 +19,10 @@ struct StylePreview: View {
                     .padding(.bottom, placement == .floating ? metrics.spacing : 0)
             }
             .frame(width: proxy.size.width, height: proxy.size.height)
-            .coordinateSpace(.named(BackdropFeed.coordinateSpace))
             .task(id: PreviewKey(size: proxy.size, hasWallpaper: wallpaper != nil)) {
-                feed.image = wallpaper.flatMap { Self.bottomCrop($0, toAspectOf: proxy.size) }
-                feed.size = proxy.size
+                backdropImage = wallpaper.flatMap { Self.bottomCrop($0, toAspectOf: proxy.size) }
             }
         }
-        .environment(\.backdropFeed, feed)
         .environment(\.pillStyleOverride, PillStyleOverride(placement: placement, material: material))
         .environment(\.barMetrics, metrics)
         .environment(\.barActions, BarActions())
@@ -37,7 +33,7 @@ struct StylePreview: View {
 
     @ViewBuilder
     private func backdrop(size: CGSize) -> some View {
-        if let image = feed.image {
+        if let image = backdropImage {
             Image(decorative: image, scale: 1)
                 .resizable()
                 .frame(width: size.width, height: size.height)
@@ -46,8 +42,8 @@ struct StylePreview: View {
         }
     }
 
-    /// The bottom strip of `image` with the same aspect ratio as `size`, so it
-    /// can be stretched to fill the preview exactly and glass samples line up.
+    /// The bottom strip of `image` with the same aspect ratio as `size`, where
+    /// the bar would sit, so it fills the preview without distortion.
     static func bottomCrop(_ image: CGImage, toAspectOf size: CGSize) -> CGImage? {
         guard size.width > 0, size.height > 0 else { return nil }
         let width = CGFloat(image.width)

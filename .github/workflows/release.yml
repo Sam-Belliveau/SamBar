@@ -22,9 +22,6 @@ jobs:
         with:
           xcode-version: latest-stable
 
-      - name: Install the Metal toolchain (for SamBar Glass's shader)
-        run: xcodebuild -downloadComponent MetalToolchain
-
       - name: Install tools
         run: brew install xcodegen
 

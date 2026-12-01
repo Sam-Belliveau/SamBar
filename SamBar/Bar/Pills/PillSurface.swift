@@ -39,8 +39,8 @@ struct PillSurface: ViewModifier {
             .modifier(PillMaterialFill(
                 material: override.material ?? style.material,
                 tint: HexColor.color(style.tintHex),
-                shape: shape,
-                geometry: GlassGeometry(cornerRadius: metrics.cornerRadius, isNotch: placement == .notch)
+                tintOpacity: HexColor.nsColor(style.tintHex).alphaComponent,
+                shape: shape
             ))
             .contentShape(shape)
     }
