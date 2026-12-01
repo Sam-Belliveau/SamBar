@@ -35,20 +35,24 @@ struct EventPillMetrics {
     let sidePadding: CGFloat
     /// The time sits in an inner pill with side padding of its own.
     let stacksTime: Bool
-    /// `BarMetrics.textInset`, added on both sides of every piece of text.
-    let textInset: CGFloat
+    /// Text pads out to this height, like an icon; see `BarMetrics.textInset(for:)`.
+    let visibleHeight: CGFloat
 
     func titleWidth(_ title: String) -> CGFloat {
         min(TextMeasurer.width(of: title, font: titleFont), maxTitleWidth)
     }
 
     func eventWidth(title: String, time: String) -> CGFloat {
-        let timeText = TextMeasurer.width(of: time, font: timeFont) + textInset * 2
+        let timeText = TextMeasurer.width(of: time, font: timeFont) + inset(timeFont) * 2
         let timePart = stacksTime ? timeText + sidePadding * 2 : timeText + sidePadding
-        return sidePadding + titleWidth(title) + textInset * 2 + sidePadding + timePart
+        return sidePadding + titleWidth(title) + inset(titleFont) * 2 + sidePadding + timePart
     }
 
     func countWidth(_ hidden: Int) -> CGFloat {
-        sidePadding * 2 + textInset * 2 + TextMeasurer.width(of: "+\(hidden)", font: timeFont)
+        sidePadding * 2 + inset(timeFont) * 2 + TextMeasurer.width(of: "+\(hidden)", font: timeFont)
+    }
+
+    private func inset(_ font: FontSpec) -> CGFloat {
+        max(0, (visibleHeight - font.capHeight) / 2)
     }
 }

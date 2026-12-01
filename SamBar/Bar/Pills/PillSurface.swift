@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 /// Which sides of a pill get side padding. The side holding a stacked inner
@@ -34,16 +35,16 @@ struct PillSurface: ViewModifier {
             .frame(height: metrics.pillHeight)
             // Anything animating in or out stays inside the pill.
             .clipShape(shape)
-            // Drawn with the content so the outline sits above the glass, not under it.
-            .overlay { PillOutline(shape: shape, isHighlighted: isHighlighted) }
+            // The active fill lies on the glass, beneath the content.
+            .background(isHighlighted ? HexColor.color(style.activeFillHex) : .clear, in: shape)
             .modifier(PillMaterialFill(
                 material: override.material ?? style.material,
-                tint: HexColor.color(style.tintHex),
-                tintOpacity: HexColor.nsColor(style.tintHex).alphaComponent,
-                shape: shape,
-                cornerRadius: metrics.cornerRadius,
-                isNotch: placement == .notch
+                dimmingHex: style.dimmingHex,
+                shape: shape
             ))
+            // Outside the glass: glass softens its own edge, which would eat a
+            // 1 pt outline on non-Retina displays.
+            .overlay { PillOutline(shape: shape, isHighlighted: isHighlighted) }
             .contentShape(shape)
     }
 }
@@ -82,26 +83,34 @@ private struct PillBand: ViewModifier {
     }
 }
 
-/// The outline: brighter when highlighted. A notch pill grows out of the screen
-/// edge, so its outline runs up the sides and over the top only.
+/// The outline: brighter when highlighted, and fully opaque with Increase
+/// Contrast. A notch pill grows out of the screen edge, so its outline runs up
+/// the sides and over the top only.
 private struct PillOutline: View {
     let shape: PillShape
     let isHighlighted: Bool
 
     @Environment(StyleSettings.self) private var style
     @Environment(\.pillStyleOverride) private var override
+    @Environment(\.colorSchemeContrast) private var contrast
 
     var body: some View {
-        let width = style.borderWidth
+        let width = max(style.borderWidth, contrast == .increased ? 1 : 0)
         let isNotch = (override.placement ?? style.placement) == .notch
         shape
-            .strokeBorder(HexColor.color(isHighlighted ? style.activeBorderHex : style.borderHex), lineWidth: width)
+            .strokeBorder(outlineColor, lineWidth: width)
             .mask {
                 VStack(spacing: 0) {
                     Rectangle()
                     Color.clear.frame(height: isNotch ? width : 0)
                 }
             }
+    }
+
+    private var outlineColor: Color {
+        let color = HexColor.nsColor(isHighlighted ? style.activeBorderHex : style.borderHex)
+        let opaque = contrast == .increased && color.alphaComponent > 0
+        return Color(nsColor: opaque ? color.withAlphaComponent(1) : color)
     }
 }
 

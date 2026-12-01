@@ -61,7 +61,7 @@ struct MaterialLabView: View {
                     SampleDesktopPill()
                         .environment(
                             \.pillStyleOverride,
-                            PillStyleOverride(material: material, blursWithinWindow: true)
+                            PillStyleOverride(material: material)
                         )
                         .environment(\.barMetrics, metrics(scale: scale))
                         .barColorScheme()
@@ -71,7 +71,7 @@ struct MaterialLabView: View {
     }
 
     private func materials(scale: CGFloat) -> [PillMaterial] {
-        scale > 1 ? [.glass, .clearGlass, .vibrant] : PillMaterial.allCases
+        PillMaterial.allCases
     }
 
     private func metrics(scale: CGFloat) -> BarMetrics {
@@ -85,7 +85,7 @@ struct MaterialLabView: View {
             cornerRadius: base.cornerRadius * scale,
             iconSize: base.iconSize * scale,
             iconInset: base.iconInset,
-            textInset: base.textInset
+            visibleHeight: base.visibleHeight * scale
         )
     }
 }

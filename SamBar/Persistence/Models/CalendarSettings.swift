@@ -27,7 +27,7 @@ final class CalendarSettings: SingletonModel {
     var timeStyleRaw = EventTimeStyle.relative.rawValue
     /// Events closer than this show "In 12m" rather than a clock time.
     var relativeWindowMinutes = 60
-    var uses24HourClock = false
+    var clockFormatRaw = ClockFormat.system.rawValue
     /// Events starting within this many minutes are highlighted.
     var highlightMinutes = 60
 
@@ -43,6 +43,11 @@ final class CalendarSettings: SingletonModel {
 /// (instead of the enum) lets schema migrations add options safely: a missing
 /// or unrecognised value reads as the default rather than failing to decode.
 extension CalendarSettings {
+    var clockFormat: ClockFormat {
+        get { ClockFormat(rawValue: clockFormatRaw) ?? .system }
+        set { clockFormatRaw = newValue.rawValue }
+    }
+
     var timeStyle: EventTimeStyle {
         get { EventTimeStyle(rawValue: timeStyleRaw) ?? .relative }
         set { timeStyleRaw = newValue.rawValue }

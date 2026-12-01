@@ -16,8 +16,12 @@ final class StyleSettings: SingletonModel {
 
     var placementRaw = PillPlacement.notch.rawValue
     var materialRaw = PillMaterial.glass.rawValue
-    /// Tint laid over the material; its opacity sets the tint strength.
-    var tintHex = "#00000000"
+    /// A color layer under the glass (over a blur material), whose opacity sets
+    /// how much it dims or colors what shows through. Apple suggests about 35%
+    /// black to darken glass over bright content.
+    @Attribute(originalName: "tintHex") var dimmingHex = "#00000000"
+    /// Fill laid on the glass of the active desktop and of imminent events.
+    var activeFillHex = "#FFFFFF1F"
     /// Corner radius as a fraction of half the pill height: 1 is a full capsule.
     var cornerRoundness = 0.7
 
@@ -36,8 +40,10 @@ final class StyleSettings: SingletonModel {
     // MARK: Text
 
     var fontFamily = ""
-    /// 13 pt semibold over 13 pt regular matches macOS notifications.
+    /// Desktop labels. 13 pt semibold over 13 pt regular matches macOS notifications.
     var fontSize = 13.0
+    /// Event titles and times, sized separately so the calendar needn't grow with the labels.
+    var calendarFontSize = 13.0
     /// Desktop labels and event times.
     var strongWeightRaw = FontWeight.semibold.rawValue
     /// Event titles.
@@ -67,7 +73,7 @@ final class StyleSettings: SingletonModel {
     var stacksInnerPills = true
     var innerTintHex = "#0000001A"
     var borderWidth = 1.0
-    var borderHex = "#FFFFFF00"
+    var borderHex = "#FFFFFF2E"
     var activeBorderHex = "#FFFFFFB3"
     var badgeHex = "#FF453AFF"
     var animationDuration = 0.3
@@ -76,13 +82,21 @@ final class StyleSettings: SingletonModel {
 }
 
 extension StyleSettings {
-    var strongFont: FontSpec {
+    /// Desktop labels.
+    var labelFont: FontSpec {
         FontSpec(family: fontFamily, size: fontSize, weight: strongWeight)
     }
 
-    var titleFont: FontSpec {
-        FontSpec(family: fontFamily, size: fontSize, weight: titleWeight)
+    var eventTitleFont: FontSpec {
+        FontSpec(family: fontFamily, size: calendarFontSize, weight: titleWeight)
     }
+
+    /// Event times and the calendar's message pills ("+3").
+    var eventTimeFont: FontSpec {
+        FontSpec(family: fontFamily, size: calendarFontSize, weight: strongWeight)
+    }
+
+    var barFonts: [FontSpec] { [labelFont, eventTitleFont, eventTimeFont] }
 }
 
 /// Typed access to options stored as raw strings. Persisting the raw value

@@ -3,7 +3,9 @@ import SwiftUI
 /// Whether text is a label (desktop names, times) or supporting (event titles).
 enum BarTextRole {
     case primary
-    case secondary
+    /// Event titles: primary when colors are automatic (for legibility), or the
+    /// custom event title color.
+    case title
 }
 
 /// Font, color and vertical position for text in the bar.
@@ -12,7 +14,7 @@ enum BarTextRole {
 /// styles, which Liquid Glass adapts to stay legible over light or dark content.
 /// Text is shifted by its measured optical offset so the capitals, not the line
 /// box, centre against the icons beside them, and inset at its sides by the
-/// space it leaves above and below (`BarMetrics.textInset`) so it looks evenly
+/// space it leaves above and below (`BarMetrics.textInset(for:)`) so it looks evenly
 /// padded on every edge.
 struct BarText: ViewModifier {
     let role: BarTextRole
@@ -20,21 +22,22 @@ struct BarText: ViewModifier {
 
     @Environment(StyleSettings.self) private var style
     @Environment(\.barMetrics) private var metrics
+    @Environment(\.colorSchemeContrast) private var contrast
 
     func body(content: Content) -> some View {
         content
             .font(font.font)
             .foregroundStyle(color)
             .offset(y: -font.opticalCenterOffset)
-            .padding(.horizontal, metrics.textInset)
+            .padding(.horizontal, metrics.textInset(for: font))
     }
 
     private var color: AnyShapeStyle {
-        switch (style.usesAutomaticTextColor, role) {
-        case (true, .primary): AnyShapeStyle(.primary)
-        case (true, .secondary): AnyShapeStyle(.secondary)
+        // Increase Contrast always gets the system's primary label color.
+        switch (style.usesAutomaticTextColor || contrast == .increased, role) {
+        case (true, _): AnyShapeStyle(.primary)
         case (false, .primary): AnyShapeStyle(HexColor.color(style.primaryTextHex))
-        case (false, .secondary): AnyShapeStyle(HexColor.color(style.secondaryTextHex))
+        case (false, .title): AnyShapeStyle(HexColor.color(style.secondaryTextHex))
         }
     }
 }

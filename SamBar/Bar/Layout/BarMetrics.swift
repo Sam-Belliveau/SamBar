@@ -11,10 +11,10 @@ import SwiftUI
 /// Changing the font size therefore resizes pills, windows and Rectangle's gaps
 /// together, and no setting can make content clip.
 ///
-/// Icons and text are sized independently. Whichever is visually shorter — the
-/// icons, or the text's capitals — is treated as if grown equally in every
-/// direction to the other's height, and the normal padding goes around that.
-/// `iconInset` and `textInset` are how much each side grows (one is zero).
+/// Icons and text are sized independently. Whatever is visually shorter than
+/// the tallest of them — icons, or a font's capitals — is treated as if grown
+/// equally in every direction to `visibleHeight`, and the normal padding goes
+/// around that. `iconInset` and `textInset(for:)` are how much each side grows.
 struct BarMetrics: Equatable, Sendable {
     let isNotch: Bool
     /// Tallest content in any pill; shorter content is centred against it.
@@ -29,8 +29,8 @@ struct BarMetrics: Equatable, Sendable {
     let iconSize: CGFloat
     /// Extra space beside each icon when the text is taller than the icons.
     let iconInset: CGFloat
-    /// Extra space beside text when the icons are taller than its capitals.
-    let textInset: CGFloat
+    /// The height of the tallest visible content: icons or capital letters.
+    let visibleHeight: CGFloat
 
     var topPadding: CGFloat { verticalPadding }
     var bottomPadding: CGFloat { isNotch ? 0 : verticalPadding }
@@ -47,16 +47,16 @@ struct BarMetrics: Equatable, Sendable {
         cornerRadius: 8,
         iconSize: 17,
         iconInset: 0,
-        textInset: 3
+        visibleHeight: 17
     )
 }
 
 extension BarMetrics {
     @MainActor
     init(style: StyleSettings, placement: PillPlacement? = nil) {
-        let content = max(style.iconSize, style.strongFont.lineHeight, style.titleFont.lineHeight)
-        let capHeight = style.strongFont.capHeight
-        let visible = max(style.iconSize, capHeight)
+        let icon = CGFloat(style.iconSize)
+        let content = max(icon, style.barFonts.map(\.lineHeight).max() ?? 0)
+        let visible = max(icon, style.barFonts.map(\.capHeight).max() ?? 0)
         let isNotch = (placement ?? style.placement) == .notch
         let height = content + style.verticalPadding * (isNotch ? 1 : 2)
         self.init(
@@ -68,8 +68,15 @@ extension BarMetrics {
             cornerRadius: style.cornerRoundness.clamped(to: 0...1) * height / 2,
             iconSize: style.iconSize,
             iconInset: (visible - style.iconSize) / 2,
-            textInset: (visible - capHeight) / 2
+            visibleHeight: visible
         )
+    }
+}
+
+extension BarMetrics {
+    /// Extra space beside text in `font`: how far its capitals grow to reach `visibleHeight`.
+    func textInset(for font: FontSpec) -> CGFloat {
+        max(0, (visibleHeight - font.capHeight) / 2)
     }
 }
 
