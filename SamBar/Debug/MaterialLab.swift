@@ -40,14 +40,14 @@ struct MaterialLabView: View {
     private struct Candidate: Hashable {
         let tone: GlassTone
         let blur: Double
-        var name: String { "\(tone.title), \(Int(blur)) pt blur" }
+        var name: String { "\(tone.title), \(blur.formatted()) pt blur" }
     }
 
     private static let candidates = GlassTone.allCases.flatMap { tone in
-        [0.0, GlassTone.appKitBlur, 12].map { Candidate(tone: tone, blur: $0) }
+        [0.0, 2.5, GlassTone.appKitBlur].map { Candidate(tone: tone, blur: $0) }
     }
 
-    private static let refractions = [0.5, 1, 2]
+    private static let refractions = [0.5, 1, 1.5]
 
     var body: some View {
         Grid(alignment: .leading, horizontalSpacing: 0, verticalSpacing: 0) {

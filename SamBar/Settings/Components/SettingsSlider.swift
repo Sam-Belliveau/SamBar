@@ -11,7 +11,7 @@ enum SliderUnit {
 
     func format(_ value: Double) -> String {
         switch self {
-        case .points: "\(Int(value.rounded())) pt"
+        case .points: value.formatted(.number.precision(.fractionLength(0...2))) + " pt"
         case .percent: "\(Int((value * 100).rounded()))%"
         case .seconds: value.formatted(.number.precision(.fractionLength(0...2))) + " s"
         case .duration:

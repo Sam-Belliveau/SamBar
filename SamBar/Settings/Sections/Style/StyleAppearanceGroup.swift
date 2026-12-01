@@ -25,13 +25,14 @@ struct StyleAppearanceGroup: View {
                 title: "Blur",
                 icon: "drop",
                 value: $style.glassBlur,
-                range: 0...20
+                range: 0...GlassTone.appKitBlur,
+                step: 0.25
             )
             SettingsSlider(
                 title: "Refraction",
                 icon: "circle.dotted.circle",
                 value: $style.glassRefraction,
-                range: 0...2,
+                range: 0...1.5,
                 step: 0.05,
                 unit: .percent
             )
