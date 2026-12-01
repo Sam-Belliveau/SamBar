@@ -1,17 +1,23 @@
 import SwiftUI
 
-/// A stand-in desktop for the style previews: a colourful wallpaper above the
-/// black bezel, like the bottom of a real display.
+/// The backdrop for style previews: the bottom strip of the user's own
+/// wallpaper, where the bar really sits, so materials can be judged against
+/// real detail. Falls back to a gradient until (or if) it loads.
 struct PreviewBackdrop: View {
+    @State private var wallpaper: CGImage?
+
     var body: some View {
-        LinearGradient(
-            colors: [.indigo, .blue, .teal, .orange],
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
-        )
-        .overlay(alignment: .topLeading) {
-            Circle().fill(.pink.opacity(0.7)).frame(width: 40).offset(x: 18, y: 6)
+        ZStack {
+            LinearGradient(colors: [.indigo, .blue, .teal, .orange], startPoint: .topLeading, endPoint: .bottomTrailing)
+            if let wallpaper {
+                Image(decorative: wallpaper, scale: 1)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                    .clipped()
+            }
         }
+        .task { wallpaper = await WallpaperThumbnail.shared.image() }
     }
 }
 
@@ -23,12 +29,12 @@ struct PreviewPill: View {
     @Environment(StyleSettings.self) private var style
 
     var body: some View {
-        let height: CGFloat = 18
+        let height: CGFloat = 22
         let shape = PillShape(placement: placement, cornerRadius: style.cornerRoundness * height / 2)
         HStack(spacing: 4) {
             Text("⌘1").font(.system(size: 9, weight: .bold))
-            ForEach(0..<3, id: \.self) { _ in
-                RoundedRectangle(cornerRadius: 2.5).fill(.white.opacity(0.85)).frame(width: 10, height: 10)
+            ForEach([Color.blue, .green, .orange], id: \.self) { color in
+                RoundedRectangle(cornerRadius: 3).fill(color.gradient).frame(width: 14, height: 14)
             }
         }
         .foregroundStyle(style.usesAutomaticTextColor ? Color.white : HexColor.color(style.primaryTextHex))

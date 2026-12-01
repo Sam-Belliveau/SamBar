@@ -80,10 +80,10 @@ struct CalendarStrip: View {
 
     private var metrics: EventPillMetrics {
         EventPillMetrics(
-            titleFont: style.regularFont,
+            titleFont: style.titleFont,
             maxTitleWidth: style.maxEventTitleWidth,
             timeFont: style.strongFont,
-            sidePadding: barMetrics.horizontalPadding,
+            sidePadding: barMetrics.padding,
             stacksTime: style.stacksInnerPills
         )
     }

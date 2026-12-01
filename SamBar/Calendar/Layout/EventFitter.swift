@@ -31,7 +31,7 @@ struct EventPillMetrics {
     let titleFont: FontSpec
     let maxTitleWidth: CGFloat
     let timeFont: FontSpec
-    /// `BarMetrics.horizontalPadding`: the pill's side padding and the title–time gap.
+    /// `BarMetrics.padding`: the pill's side padding and the title–time gap.
     let sidePadding: CGFloat
     /// The time sits in an inner pill with side padding of its own.
     let stacksTime: Bool

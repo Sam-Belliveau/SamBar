@@ -38,7 +38,7 @@ final class StyleSettings: SingletonModel {
     /// Desktop labels and event times.
     var strongWeightRaw = FontWeight.bold.rawValue
     /// Event titles.
-    var regularWeightRaw = FontWeight.regular.rawValue
+    var titleWeightRaw = FontWeight.semibold.rawValue
     /// Let the glass pick legible text colors for whatever is behind it.
     var usesAutomaticTextColor = true
     var primaryTextHex = "#F5F5F5FF"
@@ -46,8 +46,9 @@ final class StyleSettings: SingletonModel {
 
     // MARK: Icons
 
-    /// Icon edge length as a fraction of the font size, so icons scale with text.
-    var iconScale = 1.25
+    /// Icon size relative to twice the font size (1 = 28 pt icons with 14 pt text),
+    /// so icons scale with text.
+    var iconSizeRatio = 1.0
     var iconStyleRaw = AppIconStyle.color.rawValue
 
     // MARK: Calendar events
@@ -77,12 +78,12 @@ extension StyleSettings {
         FontSpec(family: fontFamily, size: fontSize, weight: strongWeight)
     }
 
-    var regularFont: FontSpec {
-        FontSpec(family: fontFamily, size: fontSize, weight: regularWeight)
+    var titleFont: FontSpec {
+        FontSpec(family: fontFamily, size: fontSize, weight: titleWeight)
     }
 
     var iconSize: Double {
-        (fontSize * iconScale).rounded()
+        (fontSize * 2 * iconSizeRatio).rounded()
     }
 }
 
@@ -107,9 +108,9 @@ extension StyleSettings {
         get { FontWeight(rawValue: strongWeightRaw) ?? .bold }
         set { strongWeightRaw = newValue.rawValue }
     }
-    var regularWeight: FontWeight {
-        get { FontWeight(rawValue: regularWeightRaw) ?? .regular }
-        set { regularWeightRaw = newValue.rawValue }
+    var titleWeight: FontWeight {
+        get { FontWeight(rawValue: titleWeightRaw) ?? .semibold }
+        set { titleWeightRaw = newValue.rawValue }
     }
     var iconStyle: AppIconStyle {
         get { AppIconStyle(rawValue: iconStyleRaw) ?? .color }

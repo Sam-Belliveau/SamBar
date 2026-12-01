@@ -31,7 +31,7 @@ struct VisualOptionPicker<Option: Hashable & Identifiable, Preview: View>: View 
             VStack(spacing: 6) {
                 preview(option)
                     .frame(maxWidth: .infinity)
-                    .frame(height: 58)
+                    .frame(height: 72)
                     .clipShape(outline)
                     .overlay {
                         outline.strokeBorder(

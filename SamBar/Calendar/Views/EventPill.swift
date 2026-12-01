@@ -19,7 +19,7 @@ struct EventPill: View {
     }
 
     @ViewBuilder private var content: some View {
-        let gap = metrics.horizontalPadding
+        let gap = metrics.padding
         if style.stacksInnerPills {
             HStack(spacing: gap) {
                 title.pillBand()
@@ -39,12 +39,12 @@ struct EventPill: View {
     private var title: some View {
         MarqueeText(
             text: event.title,
-            font: style.regularFont,
+            font: style.titleFont,
             maxWidth: style.maxEventTitleWidth,
             mode: style.marqueeMode,
             speed: style.marqueeSpeed
         )
-        .barText(.secondary, font: style.regularFont)
+        .barText(.secondary, font: style.titleFont)
     }
 
     private var time: some View {

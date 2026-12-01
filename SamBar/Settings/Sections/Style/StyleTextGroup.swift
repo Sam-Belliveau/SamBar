@@ -19,7 +19,7 @@ struct StyleTextGroup: View {
             } label: {
                 Label("Labels and times", systemImage: "bold")
             }
-            Picker(selection: $style.regularWeight) {
+            Picker(selection: $style.titleWeight) {
                 ForEach(FontWeight.allCases) { Text($0.title).tag($0) }
             } label: {
                 Label("Event titles", systemImage: "character")
@@ -48,10 +48,10 @@ struct StyleIconsGroup: View {
         @Bindable var style = style
         SettingsGroup("Icons", systemImage: "app.dashed") {
             SettingsSlider(
-                title: "Size (relative to text)",
+                title: "Size",
                 icon: .glyph(.iconSize),
-                value: $style.iconScale,
-                range: 0.75...2,
+                value: $style.iconSizeRatio,
+                range: 0.5...2,
                 step: 0.05,
                 unit: .percent
             )

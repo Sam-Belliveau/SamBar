@@ -27,8 +27,8 @@ struct PillSurface: ViewModifier {
     func body(content: Content) -> some View {
         let shape = PillShape(placement: style.placement, cornerRadius: metrics.cornerRadius)
         content
-            .padding(.leading, paddedEdges.contains(.leading) ? metrics.horizontalPadding : 0)
-            .padding(.trailing, paddedEdges.contains(.trailing) ? metrics.horizontalPadding : 0)
+            .padding(.leading, paddedEdges.contains(.leading) ? metrics.padding : 0)
+            .padding(.trailing, paddedEdges.contains(.trailing) ? metrics.padding : 0)
             .frame(height: metrics.pillHeight)
             // Anything animating in or out stays inside the pill.
             .clipShape(shape)
@@ -51,7 +51,7 @@ struct InnerPillSurface: ViewModifier {
     func body(content: Content) -> some View {
         let shape = PillShape(placement: style.placement, cornerRadius: metrics.cornerRadius)
         content
-            .padding(.horizontal, metrics.horizontalPadding)
+            .padding(.horizontal, metrics.padding)
             .pillBand()
             .background(HexColor.color(style.innerTintHex), in: shape)
             .overlay { PillOutline(shape: shape, isHighlighted: isHighlighted) }
@@ -60,8 +60,7 @@ struct InnerPillSurface: ViewModifier {
 
 /// Centres content in a band as tall as the tallest content, so text lines up
 /// with icons, then adds the padding above (and below, when floating). In notch
-/// placement there is half the padding above and content sits directly on the
-/// bezel. The result is pill height.
+/// placement content sits directly on the bezel. The result is pill height.
 private struct PillBand: ViewModifier {
     @Environment(\.barMetrics) private var metrics
 
