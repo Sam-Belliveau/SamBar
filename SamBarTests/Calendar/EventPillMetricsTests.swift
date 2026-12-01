@@ -7,14 +7,15 @@ struct EventPillMetricsTests {
     private let titleFont = FontSpec(family: "", size: 14, weight: .regular)
     private let timeFont = FontSpec(family: "", size: 14, weight: .bold)
 
-    private func metrics(maxTitle: CGFloat = 400, stacked: Bool = true, inset: CGFloat = 0) -> EventPillMetrics {
+    /// `visible` 0 means no text inset; larger values pad text out toward it.
+    private func metrics(maxTitle: CGFloat = 400, stacked: Bool = true, visible: CGFloat = 0) -> EventPillMetrics {
         EventPillMetrics(
             titleFont: titleFont,
             maxTitleWidth: maxTitle,
             timeFont: timeFont,
             sidePadding: 6,
             stacksTime: stacked,
-            textInset: inset
+            visibleHeight: visible
         )
     }
 
@@ -35,10 +36,12 @@ struct EventPillMetricsTests {
         #expect(difference == 6)
     }
 
-    @Test("Both texts in an event get the text inset on each side")
+    @Test("Each text pads out to the visible height on both sides, by its own capitals")
     func textInset() {
-        let difference = metrics(inset: 4).eventWidth(title: "Gym", time: "1:25 PM")
-            - metrics(inset: 0).eventWidth(title: "Gym", time: "1:25 PM")
-        #expect(difference == 16)
+        let visible: CGFloat = 30
+        let expected = (visible - titleFont.capHeight) + (visible - timeFont.capHeight)
+        let difference = metrics(visible: visible).eventWidth(title: "Gym", time: "1:25 PM")
+            - metrics(visible: 0).eventWidth(title: "Gym", time: "1:25 PM")
+        #expect(abs(difference - expected) < 0.001)
     }
 }

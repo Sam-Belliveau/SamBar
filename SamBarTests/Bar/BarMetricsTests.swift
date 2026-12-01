@@ -25,7 +25,7 @@ struct BarMetricsTests {
             cornerRadius: 8,
             iconSize: 17,
             iconInset: 0,
-            textInset: 3
+            visibleHeight: 17
         )
     }
 }
