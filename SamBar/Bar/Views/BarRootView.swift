@@ -29,7 +29,7 @@ struct BarRootView: View {
             }
         }
         .padding(.horizontal, metrics.spacing)
-        .padding(.bottom, metrics.isNotch ? 0 : metrics.spacing)
+        .padding(.bottom, metrics.isNotch ? 0 : metrics.bottomGap)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         .environment(\.barMetrics, metrics)
         .barColorScheme()
