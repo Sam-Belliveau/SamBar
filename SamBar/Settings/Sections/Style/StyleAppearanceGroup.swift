@@ -24,6 +24,15 @@ struct StyleAppearanceGroup: View {
             SettingsColorRow(title: "Dimming", icon: "circle.lefthalf.filled", hex: $style.dimmingHex)
             SettingsColorRow(title: "Active fill", icon: "capsule.fill", hex: $style.activeFillHex)
             SettingsSlider(
+                title: "Refraction",
+                icon: "circle.dotted.circle",
+                value: $style.glassRefraction,
+                range: 0...5,
+                step: 0.1,
+                unit: .percent
+            )
+            .disabled(style.material == .solid)
+            SettingsSlider(
                 title: "Edge highlight",
                 icon: .glyph(.outline),
                 value: $style.edgeHighlight,

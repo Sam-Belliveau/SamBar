@@ -14,6 +14,7 @@ struct PillMaterialFill<FillShape: Shape>: ViewModifier {
     let cornerRadius: CGFloat
     let isNotch: Bool
     var samplesWindowContent = false
+    var refraction = 1.0
 
     func body(content: Content) -> some View {
         switch material {
@@ -33,7 +34,12 @@ struct PillMaterialFill<FillShape: Shape>: ViewModifier {
     /// The glass view rounds all four corners, so a notch pill's glass extends
     /// below the screen edge, where the window cuts its bottom corners off.
     private func glass(_ kind: LayeredGlass.Kind) -> some View {
-        LayeredGlass(kind: kind, cornerRadius: cornerRadius, samplesWindowContent: samplesWindowContent)
+        LayeredGlass(
+            kind: kind,
+            cornerRadius: cornerRadius,
+            refraction: refraction,
+            samplesWindowContent: samplesWindowContent
+        )
             .id(kind)
             .padding(.bottom, isNotch ? -cornerRadius : 0)
     }

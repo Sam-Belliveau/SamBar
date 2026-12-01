@@ -25,6 +25,9 @@ final class StyleSettings: SingletonModel {
     /// Strength of the lit edge and glow on every pill; highlighted pills get
     /// more. 1 is the standard sheen, 0 turns it off.
     var edgeHighlight = 1.0
+    /// How strongly glass bends what is behind it, relative to AppKit's own
+    /// amount, which is tuned for much larger surfaces than a bar's pills.
+    var glassRefraction = 2.5
     /// Corner radius as a fraction of half the pill height: 1 is a full capsule.
     var cornerRoundness = 0.7
 

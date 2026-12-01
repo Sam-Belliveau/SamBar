@@ -18,6 +18,8 @@ struct LayeredGlass: NSViewRepresentable {
 
     let kind: Kind
     let cornerRadius: CGFloat
+    /// How strongly the glass bends what is behind it; 1 is AppKit's own amount.
+    var refraction = 1.0
     /// Settings previews draw their own backdrop inside the window, so their
     /// glass must sample the window's content rather than what is behind it.
     var samplesWindowContent = false
@@ -32,6 +34,7 @@ struct LayeredGlass: NSViewRepresentable {
 
     func makeNSView(context: Context) -> NSView {
         let stack = GlassStack()
+        stack.refraction.factor = refraction
         for layer in layers {
             let glass = NSGlassEffectView()
             glass.cornerRadius = cornerRadius
@@ -53,6 +56,7 @@ struct LayeredGlass: NSViewRepresentable {
         for case let glass as NSGlassEffectView in view.subviews where glass.cornerRadius != cornerRadius {
             glass.cornerRadius = cornerRadius
         }
+        (view as? GlassStack)?.refraction.factor = refraction
     }
 
     private var layers: [(style: NSGlassEffectView.Style?, variant: Int?, opacity: CGFloat)] {
@@ -66,12 +70,28 @@ struct LayeredGlass: NSViewRepresentable {
     }
 }
 
-/// Glass layers stacked on top of one another, each filling the stack.
+/// Glass layers stacked on top of one another, each filling the stack, with
+/// their refraction tuned once AppKit has built the glass's layers.
 private final class GlassStack: NSView {
+    let refraction = GlassRefraction()
+
     override func layout() {
         super.layout()
         for view in subviews where view.frame != bounds {
             view.frame = bounds
+        }
+        refraction.attach(to: layer)
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        // The glass builds its backdrop layers shortly after it first appears.
+        for delay in [0.0, 0.05, 0.3] {
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(for: .seconds(delay))
+                guard let self else { return }
+                refraction.attach(to: layer)
+            }
         }
     }
 }

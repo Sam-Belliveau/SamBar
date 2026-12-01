@@ -45,7 +45,8 @@ struct PillSurface: ViewModifier {
                 shape: shape,
                 cornerRadius: metrics.cornerRadius,
                 isNotch: placement == .notch,
-                samplesWindowContent: override.samplesWindowContent
+                samplesWindowContent: override.samplesWindowContent,
+                refraction: style.glassRefraction
             ))
             // Above the glass, so the lit edge isn't softened by the glass's own edge.
             .overlay {
