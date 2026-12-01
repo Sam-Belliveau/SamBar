@@ -32,6 +32,14 @@ struct StyleAppearanceGroup: View {
                 Label("Glass", systemImage: "circle.righthalf.filled")
             }
             SettingsColorRow(title: "Tint", icon: "drop", hex: $style.tintHex)
+            SettingsColorRow(title: "Active outline", icon: .glyph(.outline), hex: $style.activeBorderHex)
+            SettingsSlider(
+                title: "Outline width",
+                icon: "lineweight",
+                value: $style.borderWidth,
+                range: 0...3,
+                step: 0.5
+            )
             SettingsSlider(
                 title: "Corner roundness",
                 icon: .glyph(.roundness),

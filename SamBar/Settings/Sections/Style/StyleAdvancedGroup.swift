@@ -14,14 +14,6 @@ struct StyleAdvancedGroup: View {
             if style.stacksInnerPills {
                 SettingsColorRow(title: "Inner pill fill", icon: "capsule.fill", hex: $style.innerTintHex)
             }
-            SettingsSlider(
-                title: "Outline width",
-                icon: .glyph(.outline),
-                value: $style.borderWidth,
-                range: 0...3,
-                step: 0.5
-            )
-            SettingsColorRow(title: "Active outline", icon: "capsule", hex: $style.activeBorderHex)
             SettingsColorRow(title: "Inactive outline", icon: "capsule", hex: $style.borderHex)
             SettingsColorRow(title: "Visiting badge", icon: "circle.fill", hex: $style.badgeHex)
             SettingsSlider(
