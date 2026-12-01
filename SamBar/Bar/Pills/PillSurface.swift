@@ -40,7 +40,9 @@ struct PillSurface: ViewModifier {
                 material: override.material ?? style.material,
                 tint: HexColor.color(style.tintHex),
                 tintOpacity: HexColor.nsColor(style.tintHex).alphaComponent,
-                shape: shape
+                shape: shape,
+                cornerRadius: metrics.cornerRadius,
+                isNotch: placement == .notch
             ))
             .contentShape(shape)
     }

@@ -53,7 +53,9 @@ struct SettingsGroup<Content: View, Accessory: View>: View {
     }
 }
 
-/// A group title with its icon and a disclosure chevron; the title toggles it.
+/// A group title with its icon, a rule and a chevron. Clicking anywhere on the
+/// title, the rule or the chevron toggles the group; an accessory (such as a
+/// desktop's name field) sits between title and rule and stays interactive.
 struct SettingsGroupHeader<Accessory: View>: View {
     let title: String
     let icon: SettingIcon
@@ -62,23 +64,26 @@ struct SettingsGroupHeader<Accessory: View>: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Button {
-                withAnimation(.smooth(duration: 0.3)) { isExpanded.toggle() }
-            } label: {
-                Label(title, icon: icon)
-                    .font(.title3.weight(.semibold))
-                    .foregroundStyle(.primary)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .focusEffectDisabled()
+            Label(title, icon: icon)
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(.primary)
+                .contentShape(Rectangle())
+                .onTapGesture(perform: toggle)
             accessory
             HeaderRule()
-            DisclosureChevron(isExpanded: isExpanded) {
-                withAnimation(.smooth(duration: 0.3)) { isExpanded.toggle() }
-            }
+                .frame(minHeight: 24)
+                .contentShape(Rectangle())
+                .onTapGesture(perform: toggle)
+            DisclosureChevron(isExpanded: isExpanded, toggle: toggle)
         }
         .padding(.horizontal, 4)
+        .accessibilityElement(children: .contain)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction(named: isExpanded ? "Collapse" : "Expand", toggle)
+    }
+
+    private func toggle() {
+        withAnimation(.smooth(duration: 0.3)) { isExpanded.toggle() }
     }
 }
 

@@ -20,6 +20,8 @@ enum PillMaterial: String, Codable, CaseIterable, Identifiable, Sendable {
     case clearGlass
     case ultraThin
     case thin
+    /// A behind-window blur kept in its active state, like the Dock's.
+    case vibrant
     case solid
 
     var id: Self { self }
@@ -29,6 +31,7 @@ enum PillMaterial: String, Codable, CaseIterable, Identifiable, Sendable {
         case .clearGlass: "Clear Glass"
         case .ultraThin: "Ultra Thin"
         case .thin: "Thin"
+        case .vibrant: "Vibrant"
         case .solid: "Solid"
         }
     }

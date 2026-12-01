@@ -23,7 +23,10 @@ struct StylePreview: View {
                 backdropImage = wallpaper.flatMap { Self.bottomCrop($0, toAspectOf: proxy.size) }
             }
         }
-        .environment(\.pillStyleOverride, PillStyleOverride(placement: placement, material: material))
+        .environment(
+            \.pillStyleOverride,
+            PillStyleOverride(placement: placement, material: material, blursWithinWindow: true)
+        )
         .environment(\.barMetrics, metrics)
         .environment(\.barActions, BarActions())
         .barColorScheme()

@@ -15,18 +15,18 @@ final class StyleSettings: SingletonModel {
     // MARK: Appearance
 
     var placementRaw = PillPlacement.notch.rawValue
-    var materialRaw = PillMaterial.glass.rawValue
-    var appearanceRaw = BarAppearance.automatic.rawValue
+    var materialRaw = PillMaterial.ultraThin.rawValue
+    var appearanceRaw = BarAppearance.dark.rawValue
     /// Tint laid over the material; its opacity sets the tint strength.
     var tintHex = "#00000000"
     /// Corner radius as a fraction of half the pill height: 1 is a full capsule.
-    var cornerRoundness = 0.8
+    var cornerRoundness = 0.7
 
     // MARK: Layout
 
     /// Space around every pill: between pills, to the screen's side edges, to the
     /// bottom edge when floating, and between Rectangle's windows and the bar.
-    var spacing = 6.0
+    var spacing = 8.0
     /// Space beside content in a pill: at its sides, beside labels and titles,
     /// and between app icons.
     @Attribute(originalName: "padding") var horizontalPadding = 6.0
@@ -50,7 +50,7 @@ final class StyleSettings: SingletonModel {
     // MARK: Icons
 
     /// Edge length of app icons' artwork, in points, independent of the font size.
-    var iconSize = 28.0
+    var iconSize = 24.0
     var iconStyleRaw = AppIconStyle.color.rawValue
 
     // MARK: Calendar events
@@ -94,12 +94,12 @@ extension StyleSettings {
         set { placementRaw = newValue.rawValue }
     }
     var appearance: BarAppearance {
-        get { BarAppearance(rawValue: appearanceRaw) ?? .automatic }
+        get { BarAppearance(rawValue: appearanceRaw) ?? .dark }
         set { appearanceRaw = newValue.rawValue }
     }
 
     var material: PillMaterial {
-        get { PillMaterial(rawValue: materialRaw) ?? .glass }
+        get { PillMaterial(rawValue: materialRaw) ?? .ultraThin }
         set { materialRaw = newValue.rawValue }
     }
     var strongWeight: FontWeight {
