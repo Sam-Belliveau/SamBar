@@ -14,7 +14,7 @@ struct AppIconButton: View {
 
     var body: some View {
         let size = metrics.iconSize
-        AppIconView(bundleURL: app.bundleURL, size: size)
+        AppIconView(bundleURL: app.bundleURL, size: size, fitsArtwork: true)
             .grayscale(isMonochrome ? 1 : 0)
             .overlay(alignment: .topTrailing) {
                 if app.isVisiting && settings.showsVisitingBadge {

@@ -19,7 +19,7 @@ struct EventPill: View {
     }
 
     @ViewBuilder private var content: some View {
-        let gap = metrics.padding
+        let gap = metrics.horizontalPadding
         if style.stacksInnerPills {
             HStack(spacing: gap) {
                 title.pillBand()

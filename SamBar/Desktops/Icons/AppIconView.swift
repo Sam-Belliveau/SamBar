@@ -4,11 +4,19 @@ import SwiftUI
 struct AppIconView: View {
     let bundleURL: URL?
     let size: CGFloat
+    /// Scale the icon so its artwork, not its canvas, fills `size`.
+    var fitsArtwork = false
 
     @Environment(\.displayScale) private var displayScale
     @State private var image: CGImage?
 
-    private var pixels: Int { Int((size * displayScale).rounded()) }
+    /// macOS app icons are drawn on a 1024 pt canvas with an 824 pt body; the
+    /// rest is transparent margin (and shadow) that would otherwise read as
+    /// extra padding around every icon.
+    private static let canvasPerBody: CGFloat = 1024.0 / 824.0
+
+    private var canvas: CGFloat { fitsArtwork ? size * Self.canvasPerBody : size }
+    private var pixels: Int { Int((canvas * displayScale).rounded()) }
 
     var body: some View {
         Group {
@@ -16,6 +24,7 @@ struct AppIconView: View {
                 Image(decorative: image, scale: displayScale)
                     .resizable()
                     .interpolation(.high)
+                    .frame(width: canvas, height: canvas)
             } else {
                 RoundedRectangle(cornerRadius: size * 0.22, style: .continuous)
                     .fill(.quaternary)

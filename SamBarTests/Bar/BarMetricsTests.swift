@@ -16,6 +16,14 @@ struct BarMetricsTests {
     }
 
     private func metrics(isNotch: Bool) -> BarMetrics {
-        BarMetrics(isNotch: isNotch, contentHeight: 17, padding: 3, spacing: 6, cornerRadius: 8, iconSize: 17)
+        BarMetrics(
+            isNotch: isNotch,
+            contentHeight: 17,
+            horizontalPadding: 6,
+            verticalPadding: 3,
+            spacing: 6,
+            cornerRadius: 8,
+            iconSize: 17
+        )
     }
 }
