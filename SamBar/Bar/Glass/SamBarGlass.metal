@@ -8,7 +8,9 @@ using namespace metal;
 // rim the backdrop is sampled from further out along the edge normal, so the
 // glass appears to bend light like a lens; the three colour channels bend by
 // slightly different amounts (dispersion); the sample is frosted with a small
-// ring blur; and a specular rim lit from the top left gives the edge its shine.
+// ring blur whose rotation and radius come from a blue-noise texture, so the
+// blur reads as fine even grain rather than banding; and a specular rim lit
+// from the top left gives the edge its shine.
 
 namespace sambar {
 
@@ -18,14 +20,24 @@ float roundedBox(float2 p, float2 halfSize, float radius) {
     return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - radius;
 }
 
+/// The blue-noise value (0…1) for a pixel; the texture tiles across the bar.
+float blueNoise(texture2d<half> noise, float2 position) {
+    constexpr sampler tiled(coord::normalized, address::repeat, filter::nearest);
+    float2 tile = float2(noise.get_width(), noise.get_height());
+    return float(noise.sample(tiled, position / tile).r);
+}
+
 /// The backdrop around `point` (in backdrop points), blurred over `radius`.
-half3 frosted(texture2d<half> backdrop, float2 point, float2 backdropSize, float radius) {
+/// The sample ring is rotated, and its radius jittered, by `jitter` (0…1).
+half3 frosted(texture2d<half> backdrop, float2 point, float2 backdropSize, float radius, float jitter) {
     constexpr sampler linear(coord::normalized, address::clamp_to_edge, filter::linear);
     half3 sum = backdrop.sample(linear, point / backdropSize).rgb;
     const int ring = 8;
+    float turn = jitter * (2.0 * M_PI_F / float(ring));
+    float reach = radius * (0.65 + 0.7 * fract(jitter * 1.61803398875));
     for (int i = 0; i < ring; i++) {
-        float angle = float(i) * (2.0 * M_PI_F / float(ring));
-        float2 offset = float2(cos(angle), sin(angle)) * radius;
+        float angle = turn + float(i) * (2.0 * M_PI_F / float(ring));
+        float2 offset = float2(cos(angle), sin(angle)) * reach;
         sum += backdrop.sample(linear, (point + offset) / backdropSize).rgb;
     }
     return sum / half(ring + 1);
@@ -37,6 +49,7 @@ half3 frosted(texture2d<half> backdrop, float2 point, float2 backdropSize, float
     float2 position,
     SwiftUI::Layer layer,
     texture2d<half> backdrop,
+    texture2d<half> noise,  // tileable blue noise, one value per pixel
     float2 origin,        // pill's top-left in the backdrop, in points
     float2 size,          // pill size, in points
     float2 backdropSize,  // area the backdrop image covers, in points
@@ -72,15 +85,16 @@ half3 frosted(texture2d<half> backdrop, float2 point, float2 backdropSize, float
     float rim = 1.0 - clamp(depth / bezel, 0.0, 1.0);
     float2 bend = normal * (rim * rim) * refraction * bezel;
     float2 point = origin + position;
+    float jitter = sambar::blueNoise(noise, point);
 
     half3 colour;
     if (dispersion > 0.001) {
         float spread = dispersion * 0.6;
-        colour.r = sambar::frosted(backdrop, point + bend * (1.0 + spread), backdropSize, frost).r;
-        colour.g = sambar::frosted(backdrop, point + bend, backdropSize, frost).g;
-        colour.b = sambar::frosted(backdrop, point + bend * (1.0 - spread), backdropSize, frost).b;
+        colour.r = sambar::frosted(backdrop, point + bend * (1.0 + spread), backdropSize, frost, jitter).r;
+        colour.g = sambar::frosted(backdrop, point + bend, backdropSize, frost, jitter).g;
+        colour.b = sambar::frosted(backdrop, point + bend * (1.0 - spread), backdropSize, frost, jitter).b;
     } else {
-        colour = sambar::frosted(backdrop, point + bend, backdropSize, frost);
+        colour = sambar::frosted(backdrop, point + bend, backdropSize, frost, jitter);
     }
     colour = mix(colour, tint.rgb, tint.a);
 

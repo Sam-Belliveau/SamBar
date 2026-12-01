@@ -14,6 +14,7 @@ struct SamBarGlassSurface: View {
     var body: some View {
         let parameters = SamBarGlassParameters(
             backdrop: Image(decorative: image, scale: 1),
+            noise: BlueNoise.texture.map { Image(decorative: $0, scale: 1) } ?? Image(decorative: image, scale: 1),
             backdropSize: feed.size,
             cornerRadius: cornerRadius,
             isNotch: isNotch,
@@ -39,6 +40,8 @@ struct SamBarGlassSurface: View {
 /// effect closure only does arithmetic.
 struct SamBarGlassParameters: Sendable {
     let backdrop: Image
+    /// Tileable blue noise that offsets the frost samples.
+    let noise: Image
     let backdropSize: CGSize
     let cornerRadius: CGFloat
     let isNotch: Bool
@@ -51,6 +54,7 @@ struct SamBarGlassParameters: Sendable {
     func shader(frame: CGRect) -> Shader {
         ShaderLibrary.samBarGlass(
             .image(backdrop),
+            .image(noise),
             .float2(frame.origin),
             .float2(frame.size),
             .float2(backdropSize),

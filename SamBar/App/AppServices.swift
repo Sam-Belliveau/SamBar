@@ -57,6 +57,8 @@ final class AppServices {
         rectangle.start()
         bars.start()
         startBackdropCapture()
+        // Generate the glass's blue-noise texture off the main thread before it is needed.
+        Task.detached(priority: .utility) { _ = BlueNoise.texture }
     }
 
     /// Keeps the backdrop streams in step with the material, bar height and
