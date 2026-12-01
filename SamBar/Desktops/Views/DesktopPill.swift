@@ -17,6 +17,7 @@ struct DesktopPill: View {
     @Environment(DesktopsModel.self) private var model
     @Environment(\.barMetrics) private var metrics
     @Environment(\.barActions) private var actions
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         content
@@ -24,7 +25,19 @@ struct DesktopPill: View {
             .onHover { hovering in
                 if !hovering && isExpanded { setExpanded(false) }
             }
-            .help(name.isEmpty ? "Desktop \(desktop.number)" : name)
+            .help(title)
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(title)
+            .accessibilityAddTraits(desktop.isActive ? [.isButton, .isSelected] : .isButton)
+            .accessibilityAction { actions.showDesktop(desktop) }
+            .barContextMenu {
+                Button("Show \(title)") { actions.showDesktop(desktop) }
+                Button("Edit Desktop Assignments…") { actions.openSettings(.desktops) }
+            }
+    }
+
+    private var title: String {
+        name.isEmpty ? "Desktop \(desktop.number)" : name
     }
 
     @ViewBuilder private var content: some View {
@@ -49,7 +62,7 @@ struct DesktopPill: View {
 
     private var labelText: some View {
         Text(label)
-            .barText(.primary, font: style.strongFont)
+            .barText(.primary, font: style.labelFont)
             .fixedSize()
     }
 
@@ -59,7 +72,7 @@ struct DesktopPill: View {
         let shown = isExpanded ? apps.count : collapsed
         ForEach(Array(apps.prefix(shown).enumerated()), id: \.element.id) { index, app in
             AppIconButton(app: app, desktop: desktop)
-                .transition(index >= collapsed ? Self.revealed : Self.permanent)
+                .transition(index >= collapsed && !reduceMotion ? Self.revealed : Self.permanent)
         }
         if shown < apps.count {
             MoreIcon(hiddenCount: apps.count - shown) { setExpanded(true) }
@@ -89,7 +102,7 @@ struct DesktopPill: View {
     }
 }
 
-/// The "⋯" standing in for collapsed icons; hovering it expands the desktop.
+/// The "⋯" standing in for collapsed icons; hovering or clicking it expands the desktop.
 private struct MoreIcon: View {
     let hiddenCount: Int
     let expand: @MainActor () -> Void
@@ -99,7 +112,7 @@ private struct MoreIcon: View {
 
     var body: some View {
         Image(systemName: "ellipsis")
-            .font(style.strongFont.font)
+            .font(style.labelFont.font)
             .foregroundStyle(.secondary)
             .frame(width: metrics.iconSize, height: metrics.iconSize)
             .padding(.horizontal, metrics.iconInset)
@@ -107,6 +120,11 @@ private struct MoreIcon: View {
             .onHover { hovering in
                 if hovering { expand() }
             }
+            .onTapGesture(perform: expand)
             .help("\(hiddenCount) more")
+            .accessibilityElement()
+            .accessibilityLabel("\(hiddenCount) more apps")
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { expand() }
     }
 }

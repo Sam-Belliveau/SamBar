@@ -16,6 +16,14 @@ struct EventPill: View {
         content
             .onTapGesture { actions.openEvent(event) }
             .help("\(event.title)\n\(event.start.formatted(date: .abbreviated, time: .shortened))")
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(event.title), \(timeText)")
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { actions.openEvent(event) }
+            .barContextMenu {
+                Button("Open Event") { actions.openEvent(event) }
+                Button("Open Calendar") { actions.openCalendar() }
+            }
     }
 
     @ViewBuilder private var content: some View {
@@ -39,17 +47,17 @@ struct EventPill: View {
     private var title: some View {
         MarqueeText(
             text: event.title,
-            font: style.titleFont,
+            font: style.eventTitleFont,
             maxWidth: style.maxEventTitleWidth,
             mode: style.marqueeMode,
             speed: style.marqueeSpeed
         )
-        .barText(.primary, font: style.titleFont)
+        .barText(.title, font: style.eventTitleFont)
     }
 
     private var time: some View {
         Text(timeText)
-            .barText(.primary, font: style.strongFont)
+            .barText(.primary, font: style.eventTimeFont)
             .fixedSize()
             .contentTransition(.numericText(countsDown: true))
     }
@@ -64,11 +72,14 @@ struct MessagePill: View {
 
     var body: some View {
         Text(text)
-            .barText(.primary, font: style.strongFont)
+            .barText(.primary, font: style.eventTimeFont)
             .fixedSize()
             .contentTransition(.numericText())
             .pillBand()
             .pill()
             .onTapGesture(perform: action)
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { action() }
     }
 }

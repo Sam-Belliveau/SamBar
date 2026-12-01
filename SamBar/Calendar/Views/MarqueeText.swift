@@ -14,6 +14,7 @@ struct MarqueeText: View {
     /// Points per second.
     let speed: Double
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var offset: CGFloat = 0
     @State private var isHovered = false
 
@@ -28,19 +29,20 @@ struct MarqueeText: View {
         Text(text)
             .lineLimit(1)
             .truncationMode(.tail)
-            .fixedSize(horizontal: mode != .off, vertical: false)
+            .fixedSize(horizontal: effectiveMode != .off, vertical: false)
             .offset(x: offset)
             .frame(width: width, alignment: .leading)
             .clipped()
             .mask(EdgeFadeMask(leading: offset < 0, trailing: travel > 0 && offset == 0, length: 8))
             .onHover { isHovered = $0 }
-            .task(id: ScrollKey(text: text, travel: travel, speed: speed, mode: mode, hovered: isHovered)) {
+            .task(id: ScrollKey(text: text, travel: travel, speed: speed, mode: effectiveMode, hovered: isHovered)) {
                 await scrollBackAndForth(travel: travel)
             }
     }
 
     private func scrollBackAndForth(travel: CGFloat) async {
         move(to: 0, duration: nil)
+        let mode = effectiveMode
         guard travel > 0, mode == .always || (mode == .onHover && isHovered) else { return }
         let duration = Double(travel) / max(speed, 1)
         do {
@@ -54,6 +56,11 @@ struct MarqueeText: View {
         } catch {
             move(to: 0, duration: nil)
         }
+    }
+
+    /// Reduce Motion turns scrolling off; the tooltip still shows the whole title.
+    private var effectiveMode: MarqueeMode {
+        reduceMotion ? .off : mode
     }
 
     private func move(to target: CGFloat, duration: Double?) {

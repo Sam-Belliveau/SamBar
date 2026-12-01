@@ -14,6 +14,7 @@ struct DesktopStrip: View {
     @Environment(StyleSettings.self) private var style
     @Environment(\.barMetrics) private var metrics
     @Query private var groups: [DesktopGroup]
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var expandedID: Desktop.ID?
     @State private var collapsedWidth: CGFloat?
@@ -39,7 +40,7 @@ struct DesktopStrip: View {
         .offset(x: scrollOffset)
         .frame(width: expandedID == nil ? nil : collapsedWidth, alignment: .leading)
         .mask(EdgeFadeMask(leading: scrollOffset < 0, trailing: expandedID != nil))
-        .animation(.smooth(duration: style.animationDuration), value: scrollOffset)
+        .animation(reduceMotion ? nil : .smooth(duration: style.animationDuration), value: scrollOffset)
     }
 
     private func pill(for desktop: Desktop, name: String) -> some View {

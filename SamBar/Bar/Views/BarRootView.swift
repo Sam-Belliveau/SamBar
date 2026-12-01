@@ -34,6 +34,6 @@ struct BarRootView: View {
         .environment(\.barMetrics, metrics)
         .barColorScheme()
         .animation(.smooth(duration: style.animationDuration), value: shown)
-        .contextMenu { BarContextMenu() }
+        .barContextMenu {}
     }
 }

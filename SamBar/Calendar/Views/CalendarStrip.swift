@@ -9,6 +9,7 @@ struct CalendarStrip: View {
     @Environment(StyleSettings.self) private var style
     @Environment(\.barMetrics) private var barMetrics
     @Environment(\.barActions) private var actions
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var availableWidth: CGFloat = 0
 
     var body: some View {
@@ -36,7 +37,9 @@ struct CalendarStrip: View {
                 }
                 ForEach(shown) { row in
                     EventPill(event: row.event, timeText: row.time, isImminent: row.isImminent)
-                        .transition(BarTransitions.event)
+                        .transition(
+                            reduceMotion ? AnyTransition(BarTransitions.fade) : AnyTransition(BarTransitions.event)
+                        )
                 }
                 if rows.count > visible {
                     MessagePill(text: "+\(rows.count - visible)") { actions.openCalendar() }
@@ -66,7 +69,7 @@ struct CalendarStrip: View {
         let formatter = EventTimeFormatter(
             style: settings.timeStyle,
             relativeWindow: TimeInterval(settings.relativeWindowMinutes * 60),
-            uses24HourClock: settings.uses24HourClock
+            uses24HourClock: settings.clockFormat.usesTwentyFourHours
         )
         let window = TimeInterval(settings.highlightMinutes * 60)
         return model.upcoming(at: now).map { event in
@@ -80,12 +83,12 @@ struct CalendarStrip: View {
 
     private var metrics: EventPillMetrics {
         EventPillMetrics(
-            titleFont: style.titleFont,
+            titleFont: style.eventTitleFont,
             maxTitleWidth: style.maxEventTitleWidth,
-            timeFont: style.strongFont,
+            timeFont: style.eventTimeFont,
             sidePadding: barMetrics.horizontalPadding,
             stacksTime: style.stacksInnerPills,
-            textInset: barMetrics.textInset
+            visibleHeight: barMetrics.visibleHeight
         )
     }
 }
