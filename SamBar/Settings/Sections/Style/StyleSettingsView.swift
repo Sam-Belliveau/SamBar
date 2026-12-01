@@ -10,6 +10,7 @@ struct StyleSettingsView: View {
             StyleTextGroup()
             StyleIconsGroup()
             StyleEventsGroup()
+            StyleGlassGroup()
             StyleAdvancedGroup()
         }
     }

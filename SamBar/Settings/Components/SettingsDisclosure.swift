@@ -3,10 +3,20 @@ import SwiftUI
 /// A row that expands to show nested rows; clicking anywhere on its title
 /// toggles it, and the nested rows slide in beneath.
 struct SettingsDisclosure<Label: View, Content: View>: View {
-    @ViewBuilder let label: Label
-    @ViewBuilder let content: Content
-    @State private var isExpanded = true
+    private let label: Label
+    private let content: Content
+    @State private var isExpanded: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    init(
+        startsExpanded: Bool = true,
+        @ViewBuilder label: () -> Label,
+        @ViewBuilder content: () -> Content
+    ) {
+        self.label = label()
+        self.content = content()
+        _isExpanded = State(initialValue: startsExpanded)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {

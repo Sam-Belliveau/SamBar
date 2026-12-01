@@ -30,6 +30,14 @@ struct StyleAppearanceGroup: View {
                 unit: .percent
             )
             SettingsSlider(
+                title: "Refraction reach",
+                icon: "arrow.down.right.and.arrow.up.left",
+                value: $style.glassRefractionReach,
+                range: 0...10,
+                step: 0.1,
+                unit: .percent
+            )
+            SettingsSlider(
                 title: "Active edge",
                 icon: .glyph(.outline),
                 value: $style.edgeHighlight,

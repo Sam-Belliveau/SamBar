@@ -24,6 +24,11 @@ final class StyleSettings: SingletonModel {
     /// How strongly glass bends what is behind it, relative to AppKit's own
     /// amount, which is tuned for much larger surfaces than a bar's pills.
     var glassRefraction = 6.0
+    /// How far in from the edge the glass bends what is behind it, relative to
+    /// AppKit's own band, which on a pill covers only the outermost points.
+    var glassRefractionReach = 1.5
+    /// AppKit's private glass settings, set by hand (`GlassTuning`, as JSON).
+    var glassTuningJSON = ""
     /// Corner radius as a fraction of half the pill height: 1 is a full capsule.
     var cornerRoundness = 0.7
 
@@ -105,6 +110,19 @@ extension StyleSettings {
         get { PillPlacement(rawValue: placementRaw) ?? .notch }
         set { placementRaw = newValue.rawValue }
     }
+    var glassTuning: GlassTuning {
+        get { (try? JSONDecoder().decode(GlassTuning.self, from: Data(glassTuningJSON.utf8))) ?? GlassTuning() }
+        set {
+            glassTuningJSON = newValue.isEmpty
+                ? ""
+                : (try? JSONEncoder().encode(newValue)).flatMap { String(data: $0, encoding: .utf8) } ?? ""
+        }
+    }
+
+    func glassOptions(refraction override: Double? = nil) -> GlassOptions {
+        GlassOptions(refraction: override ?? glassRefraction, reach: glassRefractionReach, tuning: glassTuning)
+    }
+
     var material: PillMaterial {
         get { PillMaterial(rawValue: materialRaw) ?? .clearGlass }
         set { materialRaw = newValue.rawValue }
