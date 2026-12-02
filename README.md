@@ -8,6 +8,8 @@ SketchyBar setup.
 - **Desktops**: one pill per Mission Control desktop, labelled with its
   real shortcut (`⌘1`, `⌘⇧1`, …) and showing the real icons of the apps on it.
   Click a desktop to switch to it; click an icon to jump to that window.
+  Hold Shift and an icon gets a red outline; Shift-click closes that window,
+  even on another desktop.
 - **Visiting windows**: a red dot marks an app whose window is on a different
   desktop than the one Desktop Assignments puts it on.
 - **Calendar**: upcoming events fill the rest of the bar, as many as fit. Long

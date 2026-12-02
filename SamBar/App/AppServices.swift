@@ -13,6 +13,7 @@ final class AppServices {
     let calendar = CalendarModel()
     let google = GoogleAccount()
     let assignments: AssignmentCoordinator
+    let modifierKeys = ModifierKeys()
 
     private let relay: WorkspaceEventRelay
     private let navigator: DesktopNavigator
@@ -61,6 +62,7 @@ final class AppServices {
         rectangle.start()
         bars.start()
         dragSwitcher.start()
+        modifierKeys.start()
     }
 
     func tearDown() {
@@ -83,6 +85,18 @@ final class AppServices {
         }
     }
 
+    /// Closes the app's frontmost window on its desktop, then rescans once the
+    /// app has had a moment to close it.
+    private static func closeFrontWindow(of app: DesktopApp, monitor: DesktopMonitor) {
+        guard let windowID = app.windowIDs.first,
+              WindowCloser.close(pid: app.pid, windowID: windowID)
+        else { return }
+        Task {
+            try? await Task.sleep(for: .milliseconds(250))
+            await monitor.scan()
+        }
+    }
+
     func openSettings(_ section: SettingsSection?) {
         settingsWindow.show(section)
     }
@@ -91,6 +105,7 @@ final class AppServices {
         BarActions(
             showDesktop: { [navigator] desktop in Task { await navigator.show(desktop) } },
             focusApp: { [navigator] app, desktop in Task { await navigator.focus(app, on: desktop) } },
+            closeWindow: { [desktops] app in Self.closeFrontWindow(of: app, monitor: desktops.monitor) },
             openEvent: { [store] event in CalendarOpener.open(event, action: store.calendar.clickAction) },
             openCalendar: { [store] in CalendarOpener.openCalendar(action: store.calendar.clickAction) },
             openSettings: { [weak self] section in self?.openSettings(section) }

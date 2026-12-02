@@ -4,10 +4,12 @@ import SwiftUI
 /// An app icon in a desktop pill, with the red "visiting" dot when the app's
 /// window belongs on another desktop. The pill decides when it is hovered and
 /// handles its clicks, so the icon's target reaches halfway to its neighbours.
+/// While Shift is held over it, a red outline warns that a click closes its window.
 struct AppIconButton: View {
     let app: DesktopApp
     let desktop: Desktop
     let isHovered: Bool
+    let isMarkedForClosing: Bool
 
     @Environment(DesktopSettings.self) private var settings
     @Environment(StyleSettings.self) private var style
@@ -27,6 +29,13 @@ struct AppIconButton: View {
                     VisitingBadge(diameter: size * 0.32, colorHex: style.badgeHex)
                 }
             }
+            .overlay {
+                RoundedRectangle(cornerRadius: size * 0.25, style: .continuous)
+                    .strokeBorder(Color(nsColor: .systemRed), lineWidth: 2)
+                    .padding(-2)
+                    .opacity(isMarkedForClosing ? 1 : 0)
+                    .animation(.easeOut(duration: 0.12), value: isMarkedForClosing)
+            }
             // Hover feedback: a zoom (from the bezel in notch placement, so the icon
             // rises out of it), or just a brightening with Reduce Motion on.
             .scaleEffect(
@@ -43,8 +52,10 @@ struct AppIconButton: View {
             .accessibilityValue(app.isVisiting ? helpText : "")
             .accessibilityAddTraits(.isButton)
             .accessibilityAction { actions.focusApp(app, desktop) }
+            .accessibilityAction(named: "Close Window") { actions.closeWindow(app) }
             .barContextMenu {
                 Button("Show \(app.name)") { actions.focusApp(app, desktop) }
+                Button("Close Window") { actions.closeWindow(app) }
                 if let url = app.bundleURL {
                     Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
                 }
@@ -60,6 +71,7 @@ struct AppIconButton: View {
     }
 
     private var helpText: String {
+        if isMarkedForClosing { return "Close \(app.name) window" }
         guard app.isVisiting, let home = app.assignedDesktop else { return app.name }
         return "\(app.name) — belongs on Desktop \(home)"
     }

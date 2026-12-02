@@ -21,6 +21,7 @@ struct SamBarEnvironment: ViewModifier {
             .environment(services.google)
             .environment(services.assignments)
             .environment(services.dragSwitcher)
+            .environment(services.modifierKeys)
             .environment(services.loginItem)
             .environment(services.permissions)
             .environment(services.appCatalog)

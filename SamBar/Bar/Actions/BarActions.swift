@@ -5,6 +5,7 @@ import SwiftUI
 struct BarActions {
     var showDesktop: @MainActor (Desktop) -> Void = { _ in }
     var focusApp: @MainActor (DesktopApp, Desktop) -> Void = { _, _ in }
+    var closeWindow: @MainActor (DesktopApp) -> Void = { _ in }
     var openEvent: @MainActor (CalendarEvent) -> Void = { _ in }
     var openCalendar: @MainActor () -> Void = {}
     var openSettings: @MainActor (SettingsSection?) -> Void = { _ in }

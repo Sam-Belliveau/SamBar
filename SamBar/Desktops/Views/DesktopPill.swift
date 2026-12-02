@@ -5,7 +5,8 @@ import SwiftUI
 /// The whole pill is one target area split between its parts: wherever the
 /// pointer is, the nearest part (label, an icon, or "⋯") is hovered, and a click
 /// goes to it. The label switches to the desktop and an icon focuses its app,
-/// so even the padding around an icon is a generous click target.
+/// so even the padding around an icon is a generous click target. Holding Shift
+/// outlines the hovered icon in red, and a Shift-click closes its window.
 ///
 /// With stacked pills on, the label sits in its own inner pill at the left end,
 /// as in the original SketchyBar layout — including on empty desktops. Extra
@@ -23,6 +24,7 @@ struct DesktopPill: View {
     @Environment(\.barActions) private var actions
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(DragSwitcher.self) private var dragSwitcher
+    @Environment(ModifierKeys.self) private var modifierKeys
     @Environment(\.barDisplayID) private var displayID
     @State private var targetFrames: [Target: CGRect] = [:]
     @State private var hovered: Target?
@@ -97,7 +99,16 @@ struct DesktopPill: View {
         let collapsed = collapsedCount
         let shown = shownApps
         ForEach(Array(shown.enumerated()), id: \.element.id) { index, app in
-            measured(AppIconButton(app: app, desktop: desktop, isHovered: hovered == .app(app.pid)), as: .app(app.pid))
+            let isHovered = hovered == .app(app.pid)
+            measured(
+                AppIconButton(
+                    app: app,
+                    desktop: desktop,
+                    isHovered: isHovered,
+                    isMarkedForClosing: isHovered && modifierKeys.isShiftOnly
+                ),
+                as: .app(app.pid)
+            )
                 .transition(index >= collapsed && !reduceMotion ? Self.revealed : Self.permanent)
         }
         if shown.count < apps.count {
@@ -129,6 +140,7 @@ struct DesktopPill: View {
     }
 
     private func hover(_ target: Target) {
+        modifierKeys.refresh()
         if hovered != target { hovered = target }
         if target == .more { setExpanded(true) }
     }
@@ -143,7 +155,12 @@ struct DesktopPill: View {
         case .label:
             actions.showDesktop(desktop)
         case let .app(pid):
-            if let app = desktop.apps.first(where: { $0.pid == pid }) { actions.focusApp(app, desktop) }
+            guard let app = desktop.apps.first(where: { $0.pid == pid }) else { return }
+            if ModifierKeys.isShiftOnly(NSEvent.modifierFlags) {
+                actions.closeWindow(app)
+            } else {
+                actions.focusApp(app, desktop)
+            }
         case .more:
             setExpanded(true)
         }
