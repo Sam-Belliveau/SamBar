@@ -78,7 +78,7 @@ actor DesktopMonitor {
         guard let skyLight = SkyLight.shared else {
             return DesktopsSnapshot(displays: [], isAvailable: false)
         }
-        let windows = WindowList.normalWindows().filter { apps[$0.ownerPID] != nil }
+        let windows = WindowList.normalWindows().filter { apps[$0.ownerPID] != nil && skyLight.isOrderedIn($0.id) }
         let spaces = Dictionary(uniqueKeysWithValues: windows.map { ($0.id, skyLight.spaces(of: $0.id)) })
         return SnapshotBuilder(
             displays: skyLight.managedDisplays(),
