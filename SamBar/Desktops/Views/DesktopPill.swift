@@ -1,7 +1,11 @@
 import SwiftUI
 
 /// One desktop: its label, then the icons of the apps on it.
-/// Clicking the pill switches to the desktop; clicking an icon focuses that app.
+///
+/// The whole pill is one target area split between its parts: wherever the
+/// pointer is, the nearest part (label, an icon, or "⋯") is hovered, and a click
+/// goes to it. The label switches to the desktop and an icon focuses its app,
+/// so even the padding around an icon is a generous click target.
 ///
 /// With stacked pills on, the label sits in its own inner pill at the left end,
 /// as in the original SketchyBar layout — including on empty desktops. Extra
@@ -18,13 +22,28 @@ struct DesktopPill: View {
     @Environment(\.barMetrics) private var metrics
     @Environment(\.barActions) private var actions
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var targetFrames: [Target: CGRect] = [:]
+    @State private var hovered: Target?
+
+    /// A part of the pill that can be hovered and clicked.
+    enum Target: Hashable {
+        case label
+        case app(pid_t)
+        case more
+    }
+
+    nonisolated private static let space = "DesktopPill"
 
     var body: some View {
         content
-            .pillAction { actions.showDesktop(desktop) }
-            .onHover { hovering in
-                if !hovering && isExpanded { setExpanded(false) }
+            .coordinateSpace(.named(Self.space))
+            .onContinuousHover { phase in
+                switch phase {
+                case let .active(point): hover(nearestTarget(to: point))
+                case .ended: endHover()
+                }
             }
+            .pillAction(at: activate)
             .help(title)
             .accessibilityElement(children: .contain)
             .accessibilityLabel(title)
@@ -44,7 +63,7 @@ struct DesktopPill: View {
         let isActive = desktop.isActive
         if style.stacksInnerPills {
             HStack(spacing: metrics.horizontalPadding) {
-                labelText.innerPill()
+                measured(labelText.innerPill(), as: .label)
                 if !desktop.apps.isEmpty {
                     HStack(spacing: metrics.horizontalPadding) { icons }.pillBand()
                 }
@@ -52,7 +71,7 @@ struct DesktopPill: View {
             .pill(highlighted: isActive, padded: desktop.apps.isEmpty ? [] : .trailing)
         } else {
             HStack(spacing: metrics.horizontalPadding) {
-                labelText
+                measured(labelText, as: .label)
                 icons
             }
             .pillBand()
@@ -68,14 +87,58 @@ struct DesktopPill: View {
 
     @ViewBuilder private var icons: some View {
         let apps = orderedApps
-        let collapsed = IconCollapse.visibleCount(total: apps.count, limit: settings.collapsedIconCount)
-        let shown = isExpanded ? apps.count : collapsed
-        ForEach(Array(apps.prefix(shown).enumerated()), id: \.element.id) { index, app in
-            AppIconButton(app: app, desktop: desktop)
+        let collapsed = collapsedCount
+        let shown = shownApps
+        ForEach(Array(shown.enumerated()), id: \.element.id) { index, app in
+            measured(AppIconButton(app: app, desktop: desktop, isHovered: hovered == .app(app.pid)), as: .app(app.pid))
                 .transition(index >= collapsed && !reduceMotion ? Self.revealed : Self.permanent)
         }
-        if shown < apps.count {
-            MoreIcon(hiddenCount: apps.count - shown) { setExpanded(true) }
+        if shown.count < apps.count {
+            measured(MoreIcon(hiddenCount: apps.count - shown.count) { setExpanded(true) }, as: .more)
+        }
+    }
+
+    private var collapsedCount: Int {
+        IconCollapse.visibleCount(total: desktop.apps.count, limit: settings.collapsedIconCount)
+    }
+
+    private var shownApps: ArraySlice<DesktopApp> {
+        orderedApps.prefix(isExpanded ? desktop.apps.count : collapsedCount)
+    }
+
+    // MARK: Nearest-part hover and click
+
+    private func measured(_ view: some View, as target: Target) -> some View {
+        view.onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: { frame in
+            targetFrames[target] = frame
+        }
+    }
+
+    private func nearestTarget(to point: CGPoint) -> Target {
+        var current: [Target] = [.label] + shownApps.map { .app($0.pid) }
+        if shownApps.count < desktop.apps.count { current.append(.more) }
+        let measuredTargets = current.compactMap { target in targetFrames[target].map { (target, $0) } }
+        return NearestTarget.find(x: point.x, among: measuredTargets) ?? .label
+    }
+
+    private func hover(_ target: Target) {
+        if hovered != target { hovered = target }
+        if target == .more { setExpanded(true) }
+    }
+
+    private func endHover() {
+        hovered = nil
+        if isExpanded { setExpanded(false) }
+    }
+
+    private func activate(at point: CGPoint) {
+        switch nearestTarget(to: point) {
+        case .label:
+            actions.showDesktop(desktop)
+        case let .app(pid):
+            if let app = desktop.apps.first(where: { $0.pid == pid }) { actions.focusApp(app, desktop) }
+        case .more:
+            setExpanded(true)
         }
     }
 
@@ -102,7 +165,8 @@ struct DesktopPill: View {
     }
 }
 
-/// The "⋯" standing in for collapsed icons; hovering or clicking it expands the desktop.
+/// The "⋯" standing in for collapsed icons; the desktop expands when the pointer
+/// reaches it (see `DesktopPill.hover`).
 private struct MoreIcon: View {
     let hiddenCount: Int
     let expand: @MainActor () -> Void
@@ -116,11 +180,6 @@ private struct MoreIcon: View {
             .foregroundStyle(.secondary)
             .frame(width: metrics.iconSize, height: metrics.iconSize)
             .padding(.horizontal, metrics.iconInset)
-            .contentShape(Rectangle())
-            .onHover { hovering in
-                if hovering { expand() }
-            }
-            .onTapGesture(perform: expand)
             .help("\(hiddenCount) more")
             .accessibilityElement()
             .accessibilityLabel("\(hiddenCount) more apps")

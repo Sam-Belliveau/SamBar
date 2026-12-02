@@ -2,17 +2,18 @@ import AppKit
 import SwiftUI
 
 /// An app icon in a desktop pill, with the red "visiting" dot when the app's
-/// window belongs on another desktop.
+/// window belongs on another desktop. The pill decides when it is hovered and
+/// handles its clicks, so the icon's target reaches halfway to its neighbours.
 struct AppIconButton: View {
     let app: DesktopApp
     let desktop: Desktop
+    let isHovered: Bool
 
     @Environment(DesktopSettings.self) private var settings
     @Environment(StyleSettings.self) private var style
     @Environment(\.barMetrics) private var metrics
     @Environment(\.barActions) private var actions
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var isHovered = false
 
     /// Apple's minimum click target on macOS.
     private let minimumTarget: CGFloat = 20
@@ -26,15 +27,16 @@ struct AppIconButton: View {
                     VisitingBadge(diameter: size * 0.32, colorHex: style.badgeHex)
                 }
             }
-            // Hover feedback: a gentle zoom, or just a brightening with Reduce Motion on.
-            .scaleEffect(isHovered && !reduceMotion ? 1.12 : 1)
+            // Hover feedback: a zoom (from the bezel in notch placement, so the icon
+            // rises out of it), or just a brightening with Reduce Motion on.
+            .scaleEffect(
+                isHovered && !reduceMotion ? 1 + style.iconHoverGrowth.clamped(to: 0...0.3) : 1,
+                anchor: metrics.isNotch ? .bottom : .center
+            )
             .brightness(isHovered && reduceMotion ? 0.1 : 0)
-            .animation(.snappy(duration: 0.15), value: isHovered)
-            .onHover { isHovered = $0 }
+            .animation(BarTransitions.hoverSpring, value: isHovered)
             .padding(.horizontal, metrics.iconInset)
             .frame(minWidth: minimumTarget, minHeight: minimumTarget)
-            .contentShape(Rectangle())
-            .onTapGesture { actions.focusApp(app, desktop) }
             .help(helpText)
             .accessibilityElement()
             .accessibilityLabel(app.name)

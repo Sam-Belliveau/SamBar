@@ -17,6 +17,16 @@ struct BarMetricsTests {
         #expect(floating.windowHeight == 27)
     }
 
+    @Test("Hover headroom sits above the pills and never changes the window height windows avoid")
+    func hoverHeadroom() {
+        var notch = metrics(isNotch: true)
+        notch.hoverGrowth = 0.05
+        #expect(notch.windowHeight == 21)
+        #expect(notch.hoverHeadroom == 2)
+        #expect(notch.panelHeight == 23)
+        #expect(metrics(isNotch: true).hoverHeadroom == 0)
+    }
+
     private func metrics(isNotch: Bool) -> BarMetrics {
         BarMetrics(
             isNotch: isNotch,

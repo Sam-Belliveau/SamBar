@@ -30,7 +30,7 @@ final class BarWindowsController {
             }
         })
         tasks.append(ObservationTracking.track { [metrics] in
-            metrics().windowHeight
+            metrics().panelHeight
         } onChange: { [weak self] _ in
             self?.layoutPanels()
         })
@@ -60,7 +60,7 @@ final class BarWindowsController {
     }
 
     private func layoutPanels() {
-        let height = metrics().windowHeight
+        let height = metrics().panelHeight
         for screen in NSScreen.screens {
             guard let id = screen.displayID, let panel = panels[id] else { continue }
             let frame = CGRect(x: screen.frame.minX, y: screen.frame.minY, width: screen.frame.width, height: height)

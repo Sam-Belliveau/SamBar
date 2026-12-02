@@ -79,6 +79,10 @@ final class StyleSettings: SingletonModel {
     var stacksInnerPills = true
     var badgeHex = "#FF453AFF"
     var animationDuration = 0.3
+    /// How much a pill grows under the pointer, as a fraction of its size.
+    var hoverGrowth = 0.05
+    /// How much an app icon grows under the pointer, as a fraction of its size.
+    var iconHoverGrowth = 0.12
 
     init() {}
 }

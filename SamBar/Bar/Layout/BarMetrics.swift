@@ -34,11 +34,17 @@ struct BarMetrics: Equatable, Sendable {
     let iconInset: CGFloat
     /// The height of the tallest visible content: icons or capital letters.
     let visibleHeight: CGFloat
+    /// How much a pill grows under the pointer, as a fraction of its size.
+    var hoverGrowth: CGFloat = 0
 
     var topPadding: CGFloat { verticalPadding }
     var bottomPadding: CGFloat { isNotch ? Self.notchBottomInset : verticalPadding }
     var pillHeight: CGFloat { topPadding + contentHeight + bottomPadding }
     var windowHeight: CGFloat { pillHeight + (isNotch ? 0 : bottomGap) }
+    /// Clear space above the pills so a hovered pill can grow without clipping.
+    /// It is not part of `windowHeight`, so windows never avoid it.
+    var hoverHeadroom: CGFloat { (pillHeight * hoverGrowth).rounded(.up) }
+    var panelHeight: CGFloat { windowHeight + hoverHeadroom }
 
     /// Space below content in notch pills.
     static let notchBottomInset: CGFloat = 1
@@ -75,7 +81,8 @@ extension BarMetrics {
             cornerRadius: style.cornerRoundness.clamped(to: 0...1) * height / 2,
             iconSize: style.iconSize,
             iconInset: (visible - style.iconSize) / 2,
-            visibleHeight: visible
+            visibleHeight: visible,
+            hoverGrowth: CGFloat(style.hoverGrowth.clamped(to: 0...0.2))
         )
     }
 }

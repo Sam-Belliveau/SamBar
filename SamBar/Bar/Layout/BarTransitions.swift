@@ -18,6 +18,10 @@ enum BarTransitions {
         )
     }
 
+    /// Anything that grows under the pointer (pills, app icons): quick, with a
+    /// little overshoot so it feels springy.
+    static let hoverSpring = Animation.bouncy(duration: 0.3, extraBounce: 0.15)
+
     /// Desktops and messages that appear or disappear in place.
     static var fade: some Transition {
         OpacityTransition()

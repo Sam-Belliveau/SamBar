@@ -20,6 +20,22 @@ struct StyleAdvancedGroup: View {
                 step: 0.05,
                 unit: .seconds
             )
+            SettingsSlider(
+                title: "Pills grow under the pointer",
+                icon: "arrow.up.left.and.arrow.down.right",
+                value: $style.hoverGrowth,
+                range: 0...0.1,
+                step: 0.01,
+                unit: .percent
+            )
+            SettingsSlider(
+                title: "Icons grow under the pointer",
+                icon: "app.badge",
+                value: $style.iconHoverGrowth,
+                range: 0...0.3,
+                step: 0.01,
+                unit: .percent
+            )
             RestoreDefaultsRow(title: "style settings") { store.restoreDefaults(.style) }
         }
     }

@@ -39,7 +39,13 @@ struct DesktopStrip: View {
         }
         .offset(x: scrollOffset)
         .frame(width: expandedID == nil ? nil : collapsedWidth, alignment: .leading)
-        .mask(EdgeFadeMask(leading: scrollOffset < 0, trailing: expandedID != nil))
+        .mask {
+            // Reaches past the strip where it isn't fading, so hovered pills can grow.
+            EdgeFadeMask(leading: scrollOffset < 0, trailing: expandedID != nil)
+                .padding(.top, -metrics.hoverHeadroom)
+                .padding(.leading, scrollOffset < 0 ? 0 : -metrics.spacing)
+                .padding(.trailing, expandedID != nil ? 0 : -metrics.spacing)
+        }
         .animation(reduceMotion ? nil : .smooth(duration: style.animationDuration), value: scrollOffset)
     }
 
