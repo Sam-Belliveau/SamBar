@@ -3,8 +3,7 @@ import OSLog
 
 /// Re-enables the default "Switch to Desktop N" shortcuts (⌘1…⌘0, then ⌘⇧1…⌘⇧6).
 ///
-/// macOS occasionally drops these bindings; this replaces the old ⌘⇧K
-/// `reset_desktops.sh` hotkey with a button in settings.
+/// macOS occasionally drops these bindings; settings has a button to restore them.
 enum ShortcutRepair {
     private static let digitKeyCodes = [18, 19, 20, 21, 23, 22, 26, 28, 25, 29]
     private static let digitCharacters = Array("1234567890".unicodeScalars).map { Int($0.value) }

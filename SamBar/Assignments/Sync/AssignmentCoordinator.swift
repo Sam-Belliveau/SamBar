@@ -58,6 +58,14 @@ final class AssignmentCoordinator {
         await sync(force: true)
     }
 
+    /// Applies SamBar's rules and restarts the Dock even when nothing changed,
+    /// because the Dock sometimes stops honouring assignments until it relaunches.
+    func restartDock() async {
+        if await !sync(force: true) {
+            DockProcess.restart()
+        }
+    }
+
     /// Imports macOS's current assignments as rules. Returns how many apps were added.
     @discardableResult
     func importFromSystem() async -> Int {
@@ -94,11 +102,13 @@ final class AssignmentCoordinator {
         debouncer.schedule { [weak self] in await self?.sync(force: false) }
     }
 
-    private func sync(force: Bool) async {
+    /// Returns whether it restarted the Dock.
+    @discardableResult
+    private func sync(force: Bool) async -> Bool {
         let numbered = desktops.snapshot.allDesktops
         guard !numbered.isEmpty else {
             status = .waitingForDesktops
-            return
+            return false
         }
         if !store.general.hasImportedSystemAssignments {
             let count = await importFromSystem()
@@ -113,10 +123,11 @@ final class AssignmentCoordinator {
         )
         let changes = BindingsPlanner.changeCount(from: current, to: desired)
         status = changes == 0 ? .inSync : .pending(changes: changes)
-        guard changes > 0, force || store.general.assignmentSyncMode == .automatic else { return }
+        guard changes > 0, force || store.general.assignmentSyncMode == .automatic else { return false }
         status = .applying
         SpacesAppBindings.replace(with: desired)
         DockProcess.restart()
         status = .inSync
+        return true
     }
 }

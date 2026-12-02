@@ -34,6 +34,7 @@ final class AppServices {
         return AnyView(SettingsRootView().modifier(SamBarEnvironment(services: self)))
     })
     private var scanIntervalTracking: Task<Void, Never>?
+    private var hotKeyTracking: Task<Void, Never>?
 
     init() {
         store = SettingsStore(container: ModelContainerFactory.make(syncWithICloud: ICloudPreference.isEnabled))
@@ -58,8 +59,20 @@ final class AppServices {
         Task { await desktops.monitor.start() }
         calendar.start { [store] in store.calendar }
         assignments.start()
+        startRestartDockShortcut()
         rectangle.start()
         bars.start()
+    }
+
+    private func startRestartDockShortcut() {
+        let hotKey = GlobalHotKey { [assignments] in
+            Task { await assignments.restartDock() }
+        }
+        hotKeyTracking = ObservationTracking.track { [store] in
+            store.general.restartDockShortcut
+        } onChange: { combo in
+            hotKey.register(combo)
+        }
     }
 
     #if DEBUG

@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 import SwiftData
 
@@ -13,6 +14,15 @@ final class GeneralSettings: SingletonModel {
     /// Set once the existing macOS assignments have been imported, so an empty
     /// SamBar table never overwrites them.
     var hasImportedSystemAssignments = false
+
+    // MARK: Shortcuts
+
+    /// The global "Restart Dock" shortcut, ⇧⌘K by default. `NSEvent` modifier bits;
+    /// the character only labels the key.
+    var isRestartDockShortcutEnabled = true
+    var restartDockKeyCode = 40
+    var restartDockModifiers = 1_179_648
+    var restartDockCharacter = "k"
 
     // MARK: Bar
 
@@ -40,5 +50,24 @@ extension GeneralSettings {
     var assignmentSyncMode: AssignmentSyncMode {
         get { AssignmentSyncMode(rawValue: assignmentSyncModeRaw) ?? .automatic }
         set { assignmentSyncModeRaw = newValue.rawValue }
+    }
+
+    /// The Restart Dock shortcut, or `nil` when it is turned off.
+    var restartDockShortcut: KeyCombo? {
+        get {
+            guard isRestartDockShortcutEnabled else { return nil }
+            return KeyCombo(
+                keyCode: CGKeyCode(clamping: restartDockKeyCode),
+                modifiers: UInt64(clamping: restartDockModifiers),
+                character: restartDockCharacter.first
+            )
+        }
+        set {
+            isRestartDockShortcutEnabled = newValue != nil
+            guard let newValue else { return }
+            restartDockKeyCode = Int(newValue.keyCode)
+            restartDockModifiers = Int(clamping: newValue.modifiers)
+            restartDockCharacter = newValue.character.map(String.init) ?? ""
+        }
     }
 }
