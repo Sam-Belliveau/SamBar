@@ -12,12 +12,18 @@ struct CalendarStrip: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var availableWidth: CGFloat = 0
 
+    /// The free width is measured on an empty, flexible view with the events on
+    /// top. Measuring the events' own frame instead would never report less than
+    /// the events already shown, so they could hold the bar wider than the screen.
     var body: some View {
-        TimelineView(.everyMinute) { context in
-            strip(now: context.date)
-        }
-        .frame(maxWidth: .infinity, alignment: .trailing)
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { availableWidth = $0 }
+        Color.clear
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { availableWidth = $0 }
+            .overlay(alignment: .bottomTrailing) {
+                TimelineView(.everyMinute) { context in
+                    strip(now: context.date)
+                }
+            }
     }
 
     private func strip(now: Date) -> some View {
