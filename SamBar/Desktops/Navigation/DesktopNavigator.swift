@@ -19,6 +19,7 @@ final class DesktopNavigator {
     func show(_ desktop: Desktop) async -> Bool {
         guard !desktop.isActive else { return true }
         guard AccessibilityPermission.isGranted else {
+            Logger.desktops.notice("Can't switch desktops without Accessibility access")
             AccessibilityPermission.request()
             return false
         }

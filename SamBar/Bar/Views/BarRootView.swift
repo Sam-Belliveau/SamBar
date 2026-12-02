@@ -5,12 +5,17 @@ import SwiftUI
 /// The two are separate regions: the desktops claim their collapsed width and
 /// the calendar fits its events into whatever remains, so neither reflows when
 /// the other animates.
+///
+/// While the screen shows a full-screen app the bar fades out but its window
+/// stays put: re-ordering windows held in the sticky space can leave them drawn
+/// but deaf to clicks. A fully transparent window lets clicks fall through.
 struct BarRootView: View {
     let screen: ScreenDescriptor
 
     @Environment(DesktopsModel.self) private var desktops
     @Environment(StyleSettings.self) private var style
     @Environment(CalendarSettings.self) private var calendar
+    @Environment(GeneralSettings.self) private var general
 
     var body: some View {
         let metrics = BarMetrics(style: style)
@@ -35,5 +40,13 @@ struct BarRootView: View {
         .barColorScheme()
         .animation(.smooth(duration: style.animationDuration), value: shown)
         .barContextMenu {}
+        .opacity(isHidden ? 0 : 1)
+        .allowsHitTesting(!isHidden)
+        .animation(.easeInOut(duration: style.animationDuration), value: isHidden)
+    }
+
+    private var isHidden: Bool {
+        general.hidesInFullScreen
+            && desktops.snapshot.showsFullScreenApp(forDisplayUUID: screen.displayUUID, isMainScreen: screen.isMain)
     }
 }
