@@ -1,10 +1,9 @@
 import SwiftUI
 
 /// The lit edge on a pill: a thin, even line of light around the pill and
-/// around each header pill inside it. Glass lights its own edge from what is
-/// behind it, so over the dark bottom of a screen it goes dark and the pill
-/// looks flat; this keeps it lit. Highlighted pills (the active desktop, an
-/// imminent event) get the full edge, others a fraction of it.
+/// around each header pill inside it, so pills keep their definition against
+/// a dark screen edge. Highlighted pills (the active desktop, an imminent
+/// event) get the full edge, others a fraction of it.
 ///
 /// The lines are drawn together and faded as one, so where a header's edge
 /// runs along the pill's own edge it isn't drawn twice as bright. Notch pills

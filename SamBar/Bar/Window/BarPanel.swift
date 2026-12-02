@@ -18,7 +18,7 @@ final class BarPanel: NSPanel {
         isMovable = false
         isReleasedWhenClosed = false
         animationBehavior = .none
-        // Glass draws light or dark from the window's appearance; the bar is always dark.
+        // System colors resolve from the window's appearance; the bar is always dark.
         appearance = NSAppearance(named: .darkAqua)
     }
 

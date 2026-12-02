@@ -12,7 +12,7 @@ struct PillEdges: OptionSet, Sendable {
 }
 
 /// Draws content as a pill: side padding and height from `BarMetrics`, clear
-/// the chosen glass from `PillGlass`. Every island in the bar goes through here.
+/// the fill from `PillFill`. Every island in the bar goes through here.
 ///
 /// Children of a pill are full pill height: inner pills fill it, and everything
 /// else is wrapped in `pillBand()`, which places it in the content band. That
@@ -36,14 +36,7 @@ struct PillSurface: ViewModifier {
             .frame(height: metrics.pillHeight)
             // Anything animating in or out stays inside the pill.
             .clipShape(shape)
-            .modifier(PillGlass(
-                kind: .regular,
-                shape: shape,
-                cornerRadius: metrics.cornerRadius,
-                isNotch: placement == .notch,
-                samplesWindowContent: override.samplesWindowContent,
-                options: style.glassOptions(override)
-            ))
+            .modifier(PillFill(isHeader: false, shape: shape))
             // Outlines the pill and its headers together.
             .overlayPreferenceValue(HeaderPillBoundsKey.self) { anchors in
                 GeometryReader { proxy in
@@ -68,9 +61,8 @@ struct PillSurface: ViewModifier {
 }
 
 /// A pill stacked inside another one — a desktop's label or an event's time.
-/// It is always darker than the body: clear glass, dimmed, so it reads as a
-/// recessed tab whatever the body is made of, and its white label gets the
-/// most contrast.
+/// It is always darker than the body, so it reads as a recessed tab and its
+/// white label gets the most contrast.
 struct InnerPillSurface: ViewModifier {
     @Environment(StyleSettings.self) private var style
     @Environment(\.barMetrics) private var metrics
@@ -82,14 +74,7 @@ struct InnerPillSurface: ViewModifier {
         content
             .padding(.horizontal, metrics.horizontalPadding)
             .pillBand()
-            .modifier(PillGlass(
-                kind: .clear,
-                shape: shape,
-                cornerRadius: metrics.cornerRadius,
-                isNotch: placement == .notch,
-                samplesWindowContent: override.samplesWindowContent,
-                options: style.glassOptions(override)
-            ))
+            .modifier(PillFill(isHeader: true, shape: shape))
             .anchorPreference(key: HeaderPillBoundsKey.self, value: .bounds) { [$0] }
     }
 }

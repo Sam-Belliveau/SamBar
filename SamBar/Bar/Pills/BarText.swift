@@ -10,8 +10,7 @@ enum BarTextRole {
 
 /// Font, color and vertical position for text in the bar.
 ///
-/// With automatic color the text uses the hierarchical `.primary`/`.secondary`
-/// styles, which Liquid Glass adapts to stay legible over light or dark content.
+/// With automatic color the text uses the system's hierarchical `.primary` style.
 /// Text is shifted by its measured optical offset so the capitals, not the line
 /// box, centre against the icons beside them, and inset at its sides by the
 /// space it leaves above and below (`BarMetrics.textInset(for:)`) so it looks evenly

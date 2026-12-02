@@ -1,11 +1,11 @@
 # SamBar
 
-A Liquid Glass bar along the bottom of the screen that shows which apps are open
+A bar along the bottom of the screen that shows which apps are open
 on which desktop, and what is coming up on your calendar. It complements the
 macOS menu bar rather than replacing it, and is a native SwiftUI rewrite of a
 SketchyBar setup.
 
-- **Desktops**: one glass pill per Mission Control desktop, labelled with its
+- **Desktops**: one pill per Mission Control desktop, labelled with its
   real shortcut (`⌘1`, `⌘⇧1`, …) and showing the real icons of the apps on it.
   Click a desktop to switch to it; click an icon to jump to that window.
 - **Visiting windows**: a red dot marks an app whose window is on a different
@@ -18,9 +18,11 @@ SketchyBar setup.
   sync with macOS's own *Assign To Desktop* table.
 - **Rectangle / Rectangle Pro**: window gaps follow the bar's own spacing, so
   maximised windows stop just above it.
-- **Liquid Glass**: Apple's own glass by default, made lighter or darker, blurrier
-  and more or less refractive with three settings. Only the active desktop
-  gets a full lit edge. Previewed in settings over your own wallpaper.
+- **Solid pills**: an opaque fill in any colour, with darker header tabs and a
+  lit edge that is full only on the active desktop. (Liquid Glass made the
+  WindowServer re-blur every pill on every frame of a desktop swipe, so swipes
+  stuttered; solid pills cost it nothing.) Previewed in settings over your
+  own wallpaper.
 - **Everything is a setting**, stored in SwiftData and (optionally) synced
   through iCloud. Right-click the bar for *Open at Login* and *More Bar Settings…*.
 

@@ -15,17 +15,13 @@ final class StyleSettings: SingletonModel {
     // MARK: Appearance
 
     var placementRaw = PillPlacement.notch.rawValue
-    var glassToneRaw = GlassTone.dark.rawValue
+    /// The pills' fill; headers are drawn darker.
+    @Attribute(originalName: "solidFillHex") var fillHex = "#2A2A2EFF"
     /// Strength of the lit edge on the highlighted pills (the active desktop, an
     /// imminent event). 1 is the standard edge, 0 turns it off.
     var edgeHighlight = 1.0
     /// The edge on every other pill, as a fraction of the highlighted one's.
     var inactiveEdge = 0.5
-    /// Points of blur in the glass, up to AppKit's 5.
-    var glassBlur = 1.0
-    /// How strongly, and how far in from the edge, glass bends what is behind
-    /// it: 1 is AppKit's own, 0 none.
-    var glassRefraction = 1.0
     /// Corner radius as a fraction of half the pill height: 1 is a full capsule.
     var cornerRoundness = 1.0
 
@@ -54,7 +50,7 @@ final class StyleSettings: SingletonModel {
     var strongWeightRaw = FontWeight.semibold.rawValue
     /// Event titles.
     var titleWeightRaw = FontWeight.regular.rawValue
-    /// Let the glass pick legible text colors for whatever is behind it.
+    /// Use the system's label colors rather than custom ones.
     var usesAutomaticTextColor = true
     var primaryTextHex = "#F5F5F5FF"
     var secondaryTextHex = "#D0D0D0F0"
@@ -113,22 +109,6 @@ extension StyleSettings {
         get { PillPlacement(rawValue: placementRaw) ?? .notch }
         set { placementRaw = newValue.rawValue }
     }
-    var glassTone: GlassTone {
-        get { GlassTone(rawValue: glassToneRaw) ?? .dark }
-        set { glassToneRaw = newValue.rawValue }
-    }
-
-    /// The glass settings to draw with; a settings preview may override some.
-    func glassOptions(_ override: PillStyleOverride = PillStyleOverride()) -> GlassOptions {
-        let refraction = override.refraction ?? glassRefraction
-        return GlassOptions(
-            refraction: refraction,
-            // Stronger refraction also reaches a little further in; weaker just bends less.
-            reach: 1 + max(refraction - 1, 0) / 2,
-            tuning: (override.tone ?? glassTone).tuning(blur: override.blur ?? glassBlur)
-        )
-    }
-
     var strongWeight: FontWeight {
         get { FontWeight(rawValue: strongWeightRaw) ?? .semibold }
         set { strongWeightRaw = newValue.rawValue }

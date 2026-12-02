@@ -1,10 +1,9 @@
 import SwiftUI
 
 /// A real desktop pill — the same views the bar draws — over the bottom of the
-/// user's wallpaper, with a chosen placement and glass tone.
+/// user's wallpaper, with a chosen placement.
 struct StylePreview: View {
     let placement: PillPlacement
-    var tone: GlassTone?
 
     @Environment(StyleSettings.self) private var style
     @State private var wallpaper: CGImage?
@@ -23,10 +22,7 @@ struct StylePreview: View {
                 backdropImage = wallpaper.flatMap { Self.bottomCrop($0, toAspectOf: proxy.size) }
             }
         }
-        .environment(
-            \.pillStyleOverride,
-            PillStyleOverride(placement: placement, tone: tone, samplesWindowContent: true)
-        )
+        .environment(\.pillStyleOverride, PillStyleOverride(placement: placement))
         .environment(\.barMetrics, metrics)
         .environment(\.barActions, BarActions())
         .barColorScheme()

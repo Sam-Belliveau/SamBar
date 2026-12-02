@@ -12,13 +12,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let services = AppServices()
         services.start()
         NSApp.mainMenu = MainMenu.make(settingsTarget: self, settingsAction: #selector(openSettings))
-        #if DEBUG
-        NSApp.mainMenu?.items.last?.submenu?.addItem(
-            withTitle: "Material Lab",
-            action: #selector(openMaterialLab),
-            keyEquivalent: ""
-        ).target = self
-        #endif
         self.services = services
         quitCleanlyOnTerminationSignal()
         Logger.app.info("SamBar started")
@@ -41,13 +34,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func openSettings() {
         services?.openSettings(nil)
     }
-
-    #if DEBUG
-    @objc
-    private func openMaterialLab() {
-        services?.showMaterialLab()
-    }
-    #endif
 
     /// Launching SamBar again (from Finder or Spotlight) opens its settings.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {

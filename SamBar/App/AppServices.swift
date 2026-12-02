@@ -83,12 +83,6 @@ final class AppServices {
         }
     }
 
-    #if DEBUG
-    func showMaterialLab() {
-        MaterialLab.show(content: MaterialLabView().modifier(SamBarEnvironment(services: self)))
-    }
-    #endif
-
     func openSettings(_ section: SettingsSection?) {
         settingsWindow.show(section)
     }

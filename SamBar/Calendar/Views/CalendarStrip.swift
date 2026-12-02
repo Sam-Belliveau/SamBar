@@ -36,7 +36,7 @@ struct CalendarStrip: View {
             overflowWidth: metrics.countWidth
         )
         let shown = Array(rows.prefix(visible))
-        return GlassEffectContainer(spacing: barMetrics.spacing / 2) {
+        return Group {
             HStack(alignment: .bottom, spacing: barMetrics.spacing) {
                 if rows.isEmpty {
                     emptyState.transition(BarTransitions.fade)

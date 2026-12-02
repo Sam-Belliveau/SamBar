@@ -24,7 +24,7 @@ struct DesktopStrip: View {
 
     var body: some View {
         let names = Dictionary(groups.map { ($0.desktopNumber, $0.name) }) { first, _ in first }
-        GlassEffectContainer(spacing: metrics.spacing / 2) {
+        Group {
             HStack(alignment: .bottom, spacing: metrics.spacing) {
                 ForEach(visibleDesktops) { desktop in
                     pill(for: desktop, name: names[desktop.number] ?? "")

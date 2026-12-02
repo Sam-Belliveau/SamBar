@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Where pills sit and how their glass looks.
+/// Where pills sit and how they look.
 struct StyleAppearanceGroup: View {
     @Environment(StyleSettings.self) private var style
 
@@ -14,28 +14,7 @@ struct StyleAppearanceGroup: View {
                 options: PillPlacement.allCases,
                 name: \.title
             ) { StylePreview(placement: $0) }
-            VisualOptionPicker(
-                title: "Glass",
-                systemImage: "circle.lefthalf.filled",
-                selection: $style.glassTone,
-                options: GlassTone.allCases,
-                name: \.title
-            ) { StylePreview(placement: style.placement, tone: $0) }
-            SettingsSlider(
-                title: "Blur",
-                icon: "drop",
-                value: $style.glassBlur,
-                range: 0...GlassTone.appKitBlur,
-                step: 0.25
-            )
-            SettingsSlider(
-                title: "Refraction",
-                icon: "circle.dotted.circle",
-                value: $style.glassRefraction,
-                range: 0...1.5,
-                step: 0.05,
-                unit: .percent
-            )
+            SettingsColorRow(title: "Fill", icon: "paintbrush", hex: $style.fillHex)
             SettingsSlider(
                 title: "Active edge",
                 icon: .glyph(.outline),
