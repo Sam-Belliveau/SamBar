@@ -15,12 +15,13 @@ final class GlobalHotKey {
     private static var instances: [GlobalHotKey] = []
     private static var isHandlerInstalled = false
 
-    /// While a shortcut recorder is listening, every hot key steps aside so the
-    /// keystroke reaches the recorder instead of running its action.
+    /// While a shortcut recorder is listening, every hot key (SamBar's and the
+    /// system's) steps aside so the keystroke reaches the recorder instead.
     static var isSuspended = false {
         didSet {
             guard isSuspended != oldValue else { return }
             for hotKey in instances { hotKey.refresh() }
+            SystemHotKeys.setPaused(isSuspended)
         }
     }
 

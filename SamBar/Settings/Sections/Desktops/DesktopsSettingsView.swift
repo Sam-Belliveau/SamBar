@@ -19,6 +19,7 @@ struct DesktopsSettingsView: View {
                     destinations: desktopNumbers
                 )
             }
+            DesktopShortcutsGroup()
             DesktopsAdvancedGroup()
         }
     }
@@ -73,10 +74,9 @@ private struct DesktopAppsGroup: View {
     }
 }
 
-/// Monitoring and shortcut repair, collapsed by default.
+/// Monitoring, collapsed by default.
 private struct DesktopsAdvancedGroup: View {
     @Environment(GeneralSettings.self) private var general
-    @Environment(DesktopsModel.self) private var desktops
     @Environment(SettingsStore.self) private var store
 
     var body: some View {
@@ -90,15 +90,6 @@ private struct DesktopsAdvancedGroup: View {
                 step: 0.25,
                 unit: .seconds
             )
-            LabeledContent {
-                Button("Restore Shortcuts") {
-                    ShortcutRepair.restoreDefaults()
-                    desktops.reloadShortcuts()
-                }
-            } label: {
-                Label("Mission Control shortcuts", systemImage: "command")
-                Text("⌘1…⌘0, then ⇧⌘1…⇧⌘6")
-            }
             RestoreDefaultsRow(title: "desktop settings") { store.restoreDefaults(.desktops) }
         }
     }

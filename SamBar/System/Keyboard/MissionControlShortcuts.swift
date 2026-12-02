@@ -1,7 +1,8 @@
 import CoreGraphics
 import Foundation
+import OSLog
 
-/// Reads (and can repair) the "Switch to Desktop N" shortcuts from Mission Control.
+/// Reads and edits the "Switch to Desktop N" shortcuts from Mission Control.
 ///
 /// Reading them — rather than assuming ⌘1…⌘9 — keeps the bar's labels and
 /// clicks in step with whatever the user configured in System Settings.
@@ -25,6 +26,55 @@ enum MissionControlShortcuts {
             }
         }
         return combos
+    }
+
+    /// Saves shortcuts by desktop number (`nil` turns one off) and has the
+    /// session pick them up without logging out. A shortcut moved to one desktop
+    /// is taken off any other, as System Settings does.
+    static func save(_ changes: [Int: KeyCombo?]) {
+        var table = CFPreferencesCopyAppValue(key as CFString, domain as CFString) as? [String: Any] ?? [:]
+        let reassigned = Set(changes.values.compactMap(\.self))
+        for desktop in 1...supportedDesktopCount where changes[desktop] == nil {
+            let id = hotKeyID(desktop)
+            if let combo = (table[id] as? [String: Any]).flatMap(parse), reassigned.contains(combo) {
+                table[id] = entry(for: nil, replacing: table[id])
+            }
+        }
+        for (desktop, combo) in changes where (1...supportedDesktopCount).contains(desktop) {
+            table[hotKeyID(desktop)] = entry(for: combo, replacing: table[hotKeyID(desktop)])
+        }
+        CFPreferencesSetAppValue(key as CFString, table as CFDictionary, domain as CFString)
+        CFPreferencesAppSynchronize(domain as CFString)
+        reloadSystemShortcuts()
+    }
+
+    private static func hotKeyID(_ desktop: Int) -> String {
+        String(firstDesktopHotKeyID + desktop - 1)
+    }
+
+    static func entry(for combo: KeyCombo?, replacing old: Any?) -> [String: Any] {
+        var entry = old as? [String: Any] ?? [:]
+        entry["enabled"] = combo != nil
+        if let combo {
+            let noCharacter = 65_535
+            let character = combo.character.flatMap(\.asciiValue).map(Int.init) ?? noCharacter
+            let parameters = [character, Int(combo.keyCode), Int(combo.modifiers)]
+            entry["value"] = ["type": "standard", "parameters": parameters]
+        }
+        return entry
+    }
+
+    /// Asks the running session to re-read shortcut preferences.
+    private static func reloadSystemShortcuts() {
+        let tool = "/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings"
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: tool)
+        process.arguments = ["-u"]
+        do {
+            try process.run()
+        } catch {
+            Logger.system.error("Could not reload shortcuts: \(error)")
+        }
     }
 
     private static func parse(_ entry: [String: Any]) -> KeyCombo? {

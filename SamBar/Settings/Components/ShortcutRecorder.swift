@@ -4,8 +4,8 @@ import SwiftUI
 /// A button that shows a shortcut and records a new one when clicked.
 ///
 /// While recording, the next key press with ⌘, ⌃ or ⌥ becomes the shortcut,
-/// Escape cancels, and Delete clears it. Global shortcuts are suspended so the
-/// current one can be typed again.
+/// Escape cancels, and Delete clears it. SamBar's and the system's shortcuts are
+/// paused meanwhile, so a combination already in use can be typed.
 struct ShortcutRecorder: View {
     @Binding var shortcut: KeyCombo?
     @State private var monitor: Any?
@@ -60,7 +60,8 @@ struct ShortcutRecorder: View {
             shortcut = nil
             stop()
         default:
-            let typed = event.charactersIgnoringModifiers?.first
+            // Unshifted, so ⇧⌘1 is stored as "1" rather than "!".
+            let typed = event.characters(byApplyingModifiers: [])?.first
             let character = typed.flatMap { $0.isASCII && !$0.isWhitespace ? $0 : nil }
             let combo = KeyCombo(keyCode: event.keyCode, modifiers: UInt64(flags.rawValue), character: character)
             guard combo.hasCommandModifier else {
