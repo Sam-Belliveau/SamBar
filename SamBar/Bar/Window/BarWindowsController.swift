@@ -37,6 +37,11 @@ final class BarWindowsController {
         syncPanels()
     }
 
+    /// The display and frame of the bar window under a screen point.
+    func panel(at point: CGPoint) -> (CGDirectDisplayID, CGRect)? {
+        panels.first { $0.value.isVisible && $0.value.frame.contains(point) }.map { ($0.key, $0.value.frame) }
+    }
+
     /// Creates panels for new screens and closes panels of removed ones.
     private func syncPanels() {
         let screens = NSScreen.screens.compactMap(ScreenDescriptor.init)

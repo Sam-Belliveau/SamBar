@@ -37,6 +37,7 @@ struct BarRootView: View {
         .padding(.bottom, metrics.isNotch ? 0 : metrics.bottomGap)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         .environment(\.barMetrics, metrics)
+        .environment(\.barDisplayID, screen.displayID)
         .barColorScheme()
         .animation(.smooth(duration: style.animationDuration), value: shown)
         .barContextMenu {}

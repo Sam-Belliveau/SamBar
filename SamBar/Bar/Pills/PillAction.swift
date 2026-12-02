@@ -17,6 +17,7 @@ private struct PillAction: ViewModifier {
     @Environment(StyleSettings.self) private var style
     @Environment(\.barMetrics) private var metrics
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.pillIsTargeted) private var isTargeted
     @GestureState private var isPressed = false
     @State private var isHovered = false
     @State private var size = CGSize.zero
@@ -33,22 +34,28 @@ private struct PillAction: ViewModifier {
             )
             .brightness(brightness)
             .scaleEffect(scale, anchor: .bottom)
-            .animation(BarTransitions.hoverSpring, value: isHovered)
+            .animation(BarTransitions.hoverSpring, value: isHovered || isTargeted)
             .onHover { isHovered = $0 }
     }
 
     /// With Reduce Motion on, hovering brightens instead of growing.
     private var brightness: Double {
         if isPressed { return -0.08 }
-        return isHovered && reduceMotion ? 0.06 : 0
+        return (isHovered || isTargeted) && reduceMotion ? 0.06 : 0
     }
 
     private var scale: CGFloat {
-        guard isHovered, !reduceMotion, size.width > 0 else { return 1 }
+        guard isHovered || isTargeted, !reduceMotion, size.width > 0 else { return 1 }
         // Each side may use three quarters of the spacing, so a gap always remains.
         let roomPerSide = metrics.spacing * 0.75
         return 1 + min(metrics.hoverGrowth, 2 * roomPerSide / size.width)
     }
+}
+
+extension EnvironmentValues {
+    /// Draws a pill as hovered although the pointer isn't over it, for a drag
+    /// passing over it (see `DragSwitcher`).
+    @Entry var pillIsTargeted = false
 }
 
 extension View {

@@ -22,6 +22,8 @@ struct DesktopPill: View {
     @Environment(\.barMetrics) private var metrics
     @Environment(\.barActions) private var actions
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(DragSwitcher.self) private var dragSwitcher
+    @Environment(\.barDisplayID) private var displayID
     @State private var targetFrames: [Target: CGRect] = [:]
     @State private var hovered: Target?
 
@@ -44,6 +46,11 @@ struct DesktopPill: View {
                 }
             }
             .pillAction(at: activate)
+            .environment(\.pillIsTargeted, dragSwitcher.target == desktop.id)
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
+                dragSwitcher.setFrame(frame, for: desktop.id, on: displayID)
+            }
+            .onDisappear { dragSwitcher.setFrame(nil, for: desktop.id, on: displayID) }
             .help(title)
             .accessibilityElement(children: .contain)
             .accessibilityLabel(title)

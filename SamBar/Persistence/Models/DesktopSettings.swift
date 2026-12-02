@@ -13,6 +13,10 @@ final class DesktopSettings: SingletonModel {
     /// Icons shown before the rest collapse into "⋯" (which expands on hover).
     var collapsedIconCount = 4
     var showsVisitingBadge = true
+    /// Switch to a desktop when a dragged pointer rests on its pill.
+    var switchesWhileDragging = true
+    /// Seconds the dragged pointer must rest on a pill before switching.
+    var dragSwitchDelay = 0.25
 
     init() {}
 }

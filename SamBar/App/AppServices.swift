@@ -25,6 +25,12 @@ final class AppServices {
         guard let self else { return AnyView(EmptyView()) }
         return AnyView(SettingsRootView().modifier(SamBarEnvironment(services: self)))
     })
+    private(set) lazy var dragSwitcher = DragSwitcher(
+        isEnabled: { [store] in store.desktops.switchesWhileDragging },
+        delay: { [store] in store.desktops.dragSwitchDelay },
+        panelAt: { [weak self] point in self?.bars.panel(at: point) },
+        switchTo: { [weak self] id in self?.showDesktop(id) }
+    )
     private var scanIntervalTracking: Task<Void, Never>?
     private var hotKeyTracking: Task<Void, Never>?
 
@@ -54,6 +60,12 @@ final class AppServices {
         startRestartDockShortcut()
         rectangle.start()
         bars.start()
+        dragSwitcher.start()
+    }
+
+    private func showDesktop(_ id: Desktop.ID) {
+        guard let desktop = desktops.snapshot.allDesktops.first(where: { $0.id == id }) else { return }
+        Task { [navigator] in await navigator.show(desktop) }
     }
 
     private func startRestartDockShortcut() {

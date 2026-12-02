@@ -71,6 +71,25 @@ private struct DesktopAppsGroup: View {
                 Label("Mark visiting windows", systemImage: "smallcircle.filled.circle")
             }
         }
+        SettingsGroup(
+            "Dragging",
+            systemImage: "hand.draw",
+            footer: "Drag a window by its title bar onto a desktop pill to take it to that desktop."
+        ) {
+            Toggle(isOn: $settings.switchesWhileDragging) {
+                Label("Switch desktops while dragging", systemImage: "rectangle.2.swap")
+            }
+            if settings.switchesWhileDragging {
+                SettingsSlider(
+                    title: "Hold over a desktop for",
+                    icon: "timer",
+                    value: $settings.dragSwitchDelay,
+                    range: 0.1...1,
+                    step: 0.05,
+                    unit: .seconds
+                )
+            }
+        }
     }
 }
 

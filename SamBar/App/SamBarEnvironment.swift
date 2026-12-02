@@ -20,6 +20,7 @@ struct SamBarEnvironment: ViewModifier {
             .environment(services.calendar)
             .environment(services.google)
             .environment(services.assignments)
+            .environment(services.dragSwitcher)
             .environment(services.loginItem)
             .environment(services.permissions)
             .environment(services.appCatalog)
