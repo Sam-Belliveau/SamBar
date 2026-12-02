@@ -8,8 +8,8 @@ import OSLog
 /// outgoing and incoming desktops each carry a copy across the screen. Instead,
 /// like SketchyBar's `sticky` option, the bar windows move into a private space
 /// that the WindowServer always shows above the desktops and never animates.
-/// Only SamBar's own windows are touched; if a symbol is missing on some future
-/// macOS, the bar simply keeps the normal behaviour.
+/// Only SamBar's own windows are touched; if a symbol is missing or the space
+/// can't be shown, the bar simply keeps the normal behaviour.
 @safe
 @MainActor
 final class StickySpace {
@@ -37,7 +37,13 @@ final class StickySpace {
         let space = create(connection, 1, 0)
         guard space != 0 else { return nil }
         _ = setLevel(connection, space, 0)
-        _ = show(connection, [NSNumber(value: space)] as CFArray)
+        // When the WindowServer refuses to show the space, adopting windows into it
+        // leaves them drawn but deaf to clicks, so keep ordinary windows instead.
+        let shown = show(connection, [NSNumber(value: space)] as CFArray)
+        guard shown == 0 else {
+            Logger.system.notice("Sticky bar space unavailable (\(shown)); bars will slide with desktops")
+            return nil
+        }
         addWindows = add
         self.space = space
     }
