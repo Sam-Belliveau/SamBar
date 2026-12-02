@@ -16,6 +16,9 @@ final class SkyLight: Sendable {
     typealias CopyDisplaySpacesFunction = @convention(c) (Int32) -> Unmanaged<CFArray>?
     typealias CopySpacesForWindowsFunction = @convention(c) (Int32, Int32, CFArray) -> Unmanaged<CFArray>?
     typealias IsOrderedInFunction = @convention(c) (Int32, UInt32, UnsafeMutablePointer<Bool>) -> Int32
+    typealias CopyWindowsFunction = @convention(c) (
+        Int32, UInt32, CFArray, UInt32, UnsafeMutablePointer<UInt64>, UnsafeMutablePointer<UInt64>
+    ) -> Unmanaged<CFArray>?
 
     static let shared = SkyLight()
 
@@ -24,6 +27,8 @@ final class SkyLight: Sendable {
     private let copySpacesForWindows: CopySpacesForWindowsFunction
     /// Optional: without it every listed window counts as shown.
     private let isOrderedInFunction: IsOrderedInFunction?
+    /// Optional: without it the monitor falls back to the full public window list.
+    private let copyWindowsFunction: CopyWindowsFunction?
 
     private init?() {
         let path = "/System/Library/PrivateFrameworks/SkyLight.framework/SkyLight"
@@ -42,6 +47,25 @@ final class SkyLight: Sendable {
         unsafe copySpacesForWindows = spaces
         let orderedIn = unsafe Self.symbol("SLSWindowIsOrderedIn", in: handle, as: IsOrderedInFunction.self)
         unsafe isOrderedInFunction = orderedIn
+        let copyWindowsName = "SLSCopyWindowsWithOptionsAndTags"
+        unsafe copyWindowsFunction = unsafe Self.symbol(copyWindowsName, in: handle, as: CopyWindowsFunction.self)
+    }
+
+    /// The shown windows on one space, front to back, or `nil` if this macOS
+    /// lacks the call. Hidden (ordered-out) windows are left out; windows in
+    /// Stage Manager's strip are included.
+    ///
+    /// This costs the WindowServer well under a millisecond, where describing
+    /// every window on the system costs 13–21 ms, which drops frames at 120 Hz.
+    func windows(onSpace space: UInt64) -> [CGWindowID]? {
+        guard let copyWindowsFunction = unsafe copyWindowsFunction else { return nil }
+        let allOwners: UInt32 = 0
+        let shownWindows: UInt32 = 0x2
+        var setTags: UInt64 = 0
+        var clearTags: UInt64 = 0
+        let spaces = [NSNumber(value: space)] as CFArray
+        let result = unsafe copyWindowsFunction(connection, allOwners, spaces, shownWindows, &setTags, &clearTags)
+        return unsafe (result?.takeRetainedValue() as? [NSNumber])?.map(\.uint32Value) ?? []
     }
 
     /// Every display with its desktops, in Mission Control order.

@@ -19,6 +19,7 @@ actor DesktopMonitor {
     private var resolver = AssignmentResolver.empty
     private var scanInterval = Duration.seconds(1)
     private var latest: DesktopsSnapshot?
+    private var catalog = WindowCatalog()
     private var pollTask: Task<Void, Never>?
 
     init() {
@@ -78,15 +79,40 @@ actor DesktopMonitor {
         guard let skyLight = SkyLight.shared else {
             return DesktopsSnapshot(displays: [], isAvailable: false)
         }
-        let windows = WindowList.normalWindows().filter { apps[$0.ownerPID] != nil && skyLight.isOrderedIn($0.id) }
-        let spaces = Dictionary(uniqueKeysWithValues: windows.map { ($0.id, skyLight.spaces(of: $0.id)) })
+        let displays = skyLight.managedDisplays()
+        let (windows, spaces) = windowsBySpace(displays, skyLight: skyLight) ?? fullWindowList(skyLight: skyLight)
         return SnapshotBuilder(
-            displays: skyLight.managedDisplays(),
+            displays: displays,
             windows: windows,
             windowSpaces: spaces,
             apps: apps,
             recency: recency,
             resolver: resolver
         ).build()
+    }
+
+    /// Asks each space for its windows: one cheap WindowServer call per space,
+    /// describing only windows not seen before.
+    private func windowsBySpace(
+        _ displays: [ManagedDisplay],
+        skyLight: SkyLight
+    ) -> ([WindowRecord], [CGWindowID: [UInt64]])? {
+        var spacesOfWindow: [CGWindowID: [UInt64]] = [:]
+        var order: [CGWindowID] = []
+        for space in displays.flatMap(\.spaces) {
+            guard let ids = skyLight.windows(onSpace: space.id) else { return nil }
+            for id in ids {
+                if spacesOfWindow[id] == nil { order.append(id) }
+                spacesOfWindow[id, default: []].append(space.id)
+            }
+        }
+        let windows = catalog.records(for: order).filter { apps[$0.ownerPID] != nil }
+        return (windows, spacesOfWindow)
+    }
+
+    /// The fallback: every window on the system, then the spaces of each.
+    private func fullWindowList(skyLight: SkyLight) -> ([WindowRecord], [CGWindowID: [UInt64]]) {
+        let windows = WindowList.normalWindows().filter { apps[$0.ownerPID] != nil && skyLight.isOrderedIn($0.id) }
+        return (windows, Dictionary(uniqueKeysWithValues: windows.map { ($0.id, skyLight.spaces(of: $0.id)) }))
     }
 }
