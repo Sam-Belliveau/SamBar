@@ -63,6 +63,10 @@ final class AppServices {
         dragSwitcher.start()
     }
 
+    func tearDown() {
+        bars.tearDown()
+    }
+
     private func showDesktop(_ id: Desktop.ID) {
         guard let desktop = desktops.snapshot.allDesktops.first(where: { $0.id == id }) else { return }
         Task { [navigator] in await navigator.show(desktop) }

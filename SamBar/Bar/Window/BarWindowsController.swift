@@ -42,6 +42,11 @@ final class BarWindowsController {
         panels.first { $0.value.isVisible && $0.value.frame.contains(point) }.map { ($0.key, $0.value.frame) }
     }
 
+    /// Called when SamBar quits.
+    func tearDown() {
+        stickySpace?.destroy()
+    }
+
     /// Creates panels for new screens and closes panels of removed ones.
     private func syncPanels() {
         let screens = NSScreen.screens.compactMap(ScreenDescriptor.init)

@@ -4,6 +4,7 @@ import OSLog
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var services: AppServices?
+    private var terminationSignal: (any DispatchSourceSignal)?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // As a unit-test host the app must stay inert: no bars, no Dock restarts.
@@ -19,7 +20,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         ).target = self
         #endif
         self.services = services
+        quitCleanlyOnTerminationSignal()
         Logger.app.info("SamBar started")
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        services?.tearDown()
+    }
+
+    /// `kill`/`pkill` send SIGTERM, which would skip `applicationWillTerminate`.
+    private func quitCleanlyOnTerminationSignal() {
+        signal(SIGTERM, SIG_IGN)
+        let source = DispatchSource.makeSignalSource(signal: SIGTERM, queue: .main)
+        source.setEventHandler { MainActor.assumeIsolated { NSApp.terminate(nil) } }
+        source.resume()
+        terminationSignal = source
     }
 
     @objc

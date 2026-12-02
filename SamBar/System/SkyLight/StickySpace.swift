@@ -18,9 +18,11 @@ final class StickySpace {
     private typealias SetLevelFunction = @convention(c) (Int32, UInt64, Int32) -> Int32
     private typealias ShowFunction = @convention(c) (Int32, CFArray) -> Int32
     private typealias AddWindowsFunction = @convention(c) (Int32, UInt64, CFArray, Int32) -> Int32
+    private typealias DestroyFunction = @convention(c) (Int32, UInt64) -> Int32
 
     private let connection: Int32
     private let addWindows: AddWindowsFunction
+    private let destroySpace: DestroyFunction?
     private let space: UInt64
 
     init?() {
@@ -37,18 +39,22 @@ final class StickySpace {
         let space = create(connection, 1, 0)
         guard space != 0 else { return nil }
         _ = setLevel(connection, space, 0)
-        // When the WindowServer refuses to show the space, adopting windows into it
-        // leaves them drawn but deaf to clicks, so keep ordinary windows instead.
-        let shown = show(connection, [NSNumber(value: space)] as CFArray)
-        guard shown == 0 else {
-            Logger.system.notice("Sticky bar space unavailable (\(shown)); bars will slide with desktops")
-            return nil
-        }
+        // Its status is not a reliable signal; adopting windows below is.
+        _ = show(connection, [NSNumber(value: space)] as CFArray)
         addWindows = add
+        destroySpace = unsafe Self.symbol("SLSSpaceDestroy", handle, as: DestroyFunction.self)
         self.space = space
     }
 
-    /// Moves `window` (one of SamBar's own) into the sticky space.
+    /// Removes the space when SamBar quits, so relaunches never pile up spaces
+    /// in the WindowServer.
+    func destroy() {
+        guard let destroySpace else { return }
+        _ = destroySpace(connection, space)
+    }
+
+    /// Moves `window` (one of SamBar's own) into the sticky space. If that fails
+    /// the window stays an ordinary all-desktops window.
     func adopt(_ window: CGWindowID) {
         let allSpacesMask: Int32 = 0x7
         let status = addWindows(connection, space, [NSNumber(value: window)] as CFArray, allSpacesMask)
