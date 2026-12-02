@@ -14,6 +14,11 @@ final class GeneralSettings: SingletonModel {
     /// SamBar table never overwrites them.
     var hasImportedSystemAssignments = false
 
+    // MARK: Bar
+
+    /// Hide the bar on a display while it shows a full-screen app.
+    var hidesInFullScreen = true
+
     // MARK: Window manager integration
 
     /// Keep Rectangle / Rectangle Pro's gaps matched to the bar (see `RectangleGaps`).

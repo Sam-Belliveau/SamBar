@@ -27,7 +27,12 @@ struct SnapshotBuilder {
                     apps: makeApps(windowsBySpace[space.id] ?? [], desktopNumber: number, desktopCount: desktopCount)
                 )
             }
-            return DisplayDesktops(id: display.identifier, desktops: desktops)
+            let current = display.spaces.first { $0.id == display.currentSpaceID }
+            return DisplayDesktops(
+                id: display.identifier,
+                desktops: desktops,
+                showsFullScreenApp: current?.kind == .fullscreen
+            )
         }
         return DesktopsSnapshot(displays: built, isAvailable: true)
     }

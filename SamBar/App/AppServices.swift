@@ -19,6 +19,14 @@ final class AppServices {
     private let rectangle: RectangleGapsSync
     private lazy var bars = BarWindowsController(
         metrics: { [store] in BarMetrics(style: store.style) },
+        hiddenDisplays: { [store, desktops] screens in
+            guard store.general.hidesInFullScreen else { return [] }
+            let snapshot = desktops.snapshot
+            let hidden = screens.filter {
+                snapshot.showsFullScreenApp(forDisplayUUID: $0.displayUUID, isMainScreen: $0.isMain)
+            }
+            return Set(hidden.map(\.displayID))
+        },
         makeContent: makeBarView
     )
     private lazy var settingsWindow = SettingsWindowController(makeContent: { [weak self] in

@@ -23,12 +23,22 @@ struct DesktopsSnapshot: Sendable, Equatable {
         }
         return isMainScreen ? displays.first?.desktops ?? [] : []
     }
+
+    /// Whether the screen is showing a full-screen app's space rather than a desktop.
+    func showsFullScreenApp(forDisplayUUID uuid: String?, isMainScreen: Bool) -> Bool {
+        let display = displays.first { $0.id == "Main" }
+            ?? displays.first { $0.id == uuid }
+            ?? (isMainScreen ? displays.first : nil)
+        return display?.showsFullScreenApp ?? false
+    }
 }
 
 /// One display's desktops in Mission Control order.
 struct DisplayDesktops: Sendable, Equatable, Identifiable {
     let id: String
     let desktops: [Desktop]
+    /// The display's current space belongs to a full-screen app.
+    var showsFullScreenApp = false
 }
 
 /// One Mission Control desktop and the apps with windows on it.

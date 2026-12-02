@@ -38,6 +38,17 @@ struct SnapshotBuilderTests {
         #expect(desktops.map(\.isActive) == [false, true, false])
     }
 
+    @Test("Knows when a display is showing a full-screen app")
+    func fullScreen() {
+        #expect(!build(windows: [], spaces: [:]).showsFullScreenApp(forDisplayUUID: "X", isMainScreen: true))
+        let onFullScreen = ManagedDisplay(identifier: "Main", currentSpaceID: 30, spaces: display.spaces)
+        let snapshot = SnapshotBuilder(
+            displays: [onFullScreen], windows: [], windowSpaces: [:], apps: [:], recency: [:], resolver: .empty
+        ).build()
+        #expect(snapshot.showsFullScreenApp(forDisplayUUID: "X", isMainScreen: false))
+        #expect(snapshot.allDesktops.map(\.isActive) == [false, false, false])
+    }
+
     @Test("Groups an app's windows on each desktop, frontmost first")
     func grouping() {
         let snapshot = build(

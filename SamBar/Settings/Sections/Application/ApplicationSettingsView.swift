@@ -14,6 +14,9 @@ struct ApplicationSettingsView: View {
                 Toggle(isOn: Binding(get: { loginItem.isEnabled }, set: loginItem.setEnabled)) {
                     Label("Open at Login", systemImage: "power")
                 }
+                Toggle(isOn: $general.hidesInFullScreen) {
+                    Label("Hide the bar in full-screen apps", systemImage: "arrow.up.left.and.arrow.down.right")
+                }
             }
             SettingsGroup("Permissions", systemImage: "lock.shield") {
                 PermissionRow(
