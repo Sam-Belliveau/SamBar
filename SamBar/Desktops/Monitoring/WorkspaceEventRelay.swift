@@ -6,6 +6,7 @@ import AppKit
 final class WorkspaceEventRelay {
     private let monitor: DesktopMonitor
     private var tasks: [Task<Void, Never>] = []
+    private var runningAppsObservation: NSKeyValueObservation?
 
     init(monitor: DesktopMonitor) {
         self.monitor = monitor
@@ -31,6 +32,10 @@ final class WorkspaceEventRelay {
         observe(NSApplication.didChangeScreenParametersNotification, on: .default) { [weak self] _ in
             self?.requestScan()
         }
+        // Menu bar apps launch and quit without the notifications above.
+        runningAppsObservation = NSWorkspace.shared.observe(\.runningApplications) { [weak self] _, _ in
+            Task { @MainActor in self?.publishRunningApps() }
+        }
         publishRunningApps()
         if let frontmost = NSWorkspace.shared.frontmostApplication?.processIdentifier {
             Task { await monitor.noteActivated(frontmost) }
@@ -40,6 +45,7 @@ final class WorkspaceEventRelay {
     func stop() {
         tasks.forEach { $0.cancel() }
         tasks.removeAll()
+        runningAppsObservation = nil
     }
 
     private func observe(
