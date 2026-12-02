@@ -21,7 +21,7 @@ struct DesktopPill: View {
 
     var body: some View {
         content
-            .onTapGesture { actions.showDesktop(desktop) }
+            .pillAction { actions.showDesktop(desktop) }
             .onHover { hovering in
                 if !hovering && isExpanded { setExpanded(false) }
             }

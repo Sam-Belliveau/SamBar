@@ -26,7 +26,6 @@ struct PillSurface: ViewModifier {
     @Environment(\.barMetrics) private var metrics
     @Environment(\.pillStyleOverride) private var override
     @Environment(\.colorSchemeContrast) private var contrast
-    @GestureState private var isPressed = false
 
     func body(content: Content) -> some View {
         let placement = override.placement ?? style.placement
@@ -56,11 +55,6 @@ struct PillSurface: ViewModifier {
                     )
                 }
             }
-            // A pressed pill dims slightly: custom buttons need a press state.
-            .brightness(isPressed ? -0.08 : 0)
-            .simultaneousGesture(
-                DragGesture(minimumDistance: 0).updating($isPressed) { _, pressed, _ in pressed = true }
-            )
             .contentShape(shape)
     }
 

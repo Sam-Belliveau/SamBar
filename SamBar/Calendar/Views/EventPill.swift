@@ -14,7 +14,7 @@ struct EventPill: View {
 
     var body: some View {
         content
-            .onTapGesture { actions.openEvent(event) }
+            .pillAction { actions.openEvent(event) }
             .help("\(event.title)\n\(event.start.formatted(date: .abbreviated, time: .shortened))")
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(event.title), \(timeText)")
@@ -77,7 +77,7 @@ struct MessagePill: View {
             .contentTransition(.numericText())
             .pillBand()
             .pill()
-            .onTapGesture(perform: action)
+            .pillAction(action)
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isButton)
             .accessibilityAction { action() }
